@@ -1,0 +1,135 @@
+[importlinter]
+root_packages =
+    course_discovery
+    pii_redaction
+include_external_packages = True
+
+[importlinter:contract:layers]
+name = Layers point one way
+type = layers
+containers =
+    course_discovery
+exhaustive = True
+layers =
+    app | chat
+    workflows
+    research_agent | review | memory_curator | conversation | jobs
+    effects | privacy
+    persistence
+    resilience
+    guardrails
+    observability
+    domain
+ignore_imports =
+    course_discovery.review.router -> course_discovery.app.llm
+    course_discovery.review.router -> course_discovery.app.prompts
+    course_discovery.research_agent.synthesis.nodes -> course_discovery.app.llm
+    course_discovery.research_agent.synthesis.nodes -> course_discovery.app.prompts
+    course_discovery.research_agent.tagging.tagger -> course_discovery.app.prompts
+    course_discovery.memory_curator.graph -> course_discovery.app.llm
+    course_discovery.memory_curator.graph -> course_discovery.app.prompts
+    course_discovery.workflows.outer_graph -> course_discovery.app.gateway
+    course_discovery.memory_curator.graph -> course_discovery.review.router
+    course_discovery.memory_curator.graph -> course_discovery.research_agent.memory.repository
+    course_discovery.effects.__main__ -> course_discovery.research_agent.cache.repository
+    course_discovery.observability.metrics -> course_discovery.effects.models
+    course_discovery.observability.logging -> course_discovery.guardrails
+    course_discovery.persistence.checkpointer -> course_discovery.privacy.registry
+    course_discovery.chat.runner -> course_discovery.app.cli
+    course_discovery.jobs.tagging -> course_discovery.research_agent.tagging.vocabulary
+    course_discovery.jobs.tagging_graph -> course_discovery.research_agent.tagging.vocabulary
+    course_discovery.effects.handlers -> course_discovery.jobs.tagging
+unmatched_ignore_imports_alerting = error
+
+[importlinter:contract:standalone]
+name = pii_redaction stays standalone
+type = forbidden
+source_modules =
+    pii_redaction
+forbidden_modules =
+    course_discovery
+
+[importlinter:contract:driver]
+name = SQL drivers stay at the edge
+type = forbidden
+source_modules =
+    course_discovery
+    pii_redaction
+forbidden_modules =
+    psycopg
+    psycopg_pool
+    psycopg2
+    asyncpg
+    sqlalchemy
+    sqlite3
+allow_indirect_imports = True
+ignore_imports =
+    course_discovery.persistence.** -> psycopg
+    course_discovery.effects.postgres_store -> psycopg
+    course_discovery.privacy.sources -> psycopg
+    course_discovery.resilience -> psycopg
+    course_discovery.research_agent.memory.repository -> psycopg
+    course_discovery.chat.store -> psycopg
+unmatched_ignore_imports_alerting = error
+
+[importlinter:contract:connections]
+name = Only repositories and edges open connections
+type = forbidden
+source_modules =
+    course_discovery.app
+    course_discovery.workflows
+    course_discovery.review
+    course_discovery.memory_curator
+    course_discovery.research_agent
+    course_discovery.conversation
+    course_discovery.jobs
+forbidden_modules =
+    course_discovery.persistence.postgres
+    course_discovery.effects.postgres_store
+allow_indirect_imports = True
+ignore_imports =
+    course_discovery.research_agent.*.repository -> course_discovery.persistence.postgres
+    course_discovery.research_agent.embeddings.__main__ -> course_discovery.persistence.postgres
+    course_discovery.jobs.tagging -> course_discovery.persistence.postgres
+    course_discovery.jobs.tagging_graph -> course_discovery.persistence.postgres
+    course_discovery.jobs.__main__ -> course_discovery.effects.postgres_store
+unmatched_ignore_imports_alerting = error
+
+[importlinter:contract:llm]
+name = One LLM factory
+type = forbidden
+source_modules =
+    course_discovery
+    pii_redaction
+forbidden_modules =
+    langchain_openrouter
+    langchain_openai
+    langchain_anthropic
+    openai
+    anthropic
+allow_indirect_imports = True
+ignore_imports =
+    course_discovery.app.llm -> langchain_openrouter
+    course_discovery.research_agent.synthesis.nodes -> langchain_openrouter
+unmatched_ignore_imports_alerting = error
+
+[importlinter:contract:network]
+name = Network clients stay behind ports
+type = forbidden
+source_modules =
+    course_discovery.workflows
+    course_discovery.review
+    course_discovery.memory_curator
+    course_discovery.research_agent
+    course_discovery.conversation
+    course_discovery.jobs
+forbidden_modules =
+    httpx
+    requests
+    smtplib
+    aiohttp
+allow_indirect_imports = True
+ignore_imports =
+    course_discovery.research_agent.embeddings.openrouter -> httpx
+    course_discovery.conversation.selector -> httpx
+unmatched_ignore_imports_alerting = error

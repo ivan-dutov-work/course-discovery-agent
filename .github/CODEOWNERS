@@ -1,0 +1,7 @@
+/.github/ @ivan-dutov-work
+/.importlinter @ivan-dutov-work
+/tests/test_architecture.py @ivan-dutov-work
+/tests/test_architecture_static.py @ivan-dutov-work
+/pyproject.toml @ivan-dutov-work
+/uv.lock @ivan-dutov-work
+/scripts/apply_migrations.py @ivan-dutov-work

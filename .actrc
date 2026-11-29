@@ -1,0 +1,7 @@
+-P ubuntu-latest=ghcr.io/catthehacker/ubuntu@sha256:6059c70f72c6b5b2514a38d8c0c6808cf1e5e30e750fd847811e8466a08a7858
+--pull=false
+--env-file=/dev/null
+--secret-file=/dev/null
+--var-file=/dev/null
+--container-daemon-socket=-
+--cache-server-addr=127.0.0.1
