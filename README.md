@@ -101,7 +101,7 @@ What is built is in [`specs/STATUS.md`](specs/STATUS.md); open work is in [`spec
 - `course_discovery/privacy/`, `guardrails/`, `pii_redaction/`: thread registry, erasure, PII data-flow check, redaction.
 - `course_discovery/effects/`: `EffectGateway` port, outbox stores and delivery worker.
 - `course_discovery/observability/`: structured logging, OpenTelemetry tracing and metrics.
-- `course_discovery/app/`: CLI, prompts, and request parsing.
+- `course_discovery/app/`: CLI and request parsing; `llm.py` beside it is the one chat-model factory.
 - `specs/ARCHITECTURE.md`: the implemented graph and its known gaps.
 - `specs/article/DRAFT.md`: the current article draft; `specs/article/OUTLINE.md` its outline.
 - `archive/`: superseded plans and drafts, kept for history.

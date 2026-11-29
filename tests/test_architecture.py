@@ -21,6 +21,7 @@ STANDALONE = "pii_redaction stays standalone"
 DRIVER = "SQL drivers stay at the edge"
 CONNECTIONS = "Only repositories and edges open connections"
 LLM = "One LLM factory"
+CALLERS = "Only reasoning code calls a model"
 NETWORK = "Network clients stay behind ports"
 
 
@@ -167,6 +168,18 @@ class ArchitectureRules(unittest.TestCase):
     def test_domain_cannot_import_the_llm_factory(self) -> None:
         self._append("course_discovery/domain/models.py", "import course_discovery.llm")
         self._expect_broken(LAYERS, "course_discovery.domain.models -> course_discovery.llm")
+
+    def test_persistence_cannot_call_a_model(self) -> None:
+        self._append("course_discovery/persistence/postgres.py", "import course_discovery.llm")
+        self._expect_broken(CALLERS, "course_discovery.persistence.postgres -> course_discovery.llm")
+
+    def test_effects_cannot_call_a_model(self) -> None:
+        self._append("course_discovery/effects/worker.py", "from course_discovery.llm import build_llm")
+        self._expect_broken(CALLERS, "course_discovery.effects.worker -> course_discovery.llm")
+
+    def test_privacy_cannot_call_a_model(self) -> None:
+        self._append("course_discovery/privacy/registry.py", "import course_discovery.llm")
+        self._expect_broken(CALLERS, "course_discovery.privacy.registry -> course_discovery.llm")
 
     def test_feature_cannot_open_a_connection(self) -> None:
         self._append(

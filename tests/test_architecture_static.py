@@ -19,6 +19,7 @@ EXPECTED_CONTRACTS = {
     "SQL drivers stay at the edge",
     "Only repositories and edges open connections",
     "One LLM factory",
+    "Only reasoning code calls a model",
     "Network clients stay behind ports",
 }
 
@@ -66,7 +67,6 @@ EXPECTED_IGNORES = {
     },
     "One LLM factory": {
         "course_discovery.llm -> langchain_openrouter",
-        "course_discovery.research_agent.synthesis.nodes -> langchain_openrouter",
     },
     "Network clients stay behind ports": {
         "course_discovery.research_agent.embeddings.openrouter -> httpx",
@@ -178,18 +178,22 @@ class SourceRulesThatImportsCannotSee(unittest.TestCase):
                     offenders.append(f"{_relative(path)}:{node.lineno}")
         self.assertEqual(offenders, [])
 
-    def test_chat_models_are_built_only_by_the_factory(self) -> None:
+    def test_chat_model_classes_are_named_only_by_the_factory(self) -> None:
         offenders = []
         for path in _python_files():
             if _relative(path) in LLM_CONSTRUCTION_ALLOWED:
                 continue
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-                if not isinstance(node, ast.Call):
+                if isinstance(node, ast.Name):
+                    name = node.id
+                elif isinstance(node, ast.Attribute):
+                    name = node.attr
+                elif isinstance(node, ast.alias):
+                    name = node.name.split(".")[-1]
+                else:
                     continue
-                func = node.func
-                name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
                 if name == "init_chat_model" or CHAT_MODEL_CLASS.match(name):
-                    offenders.append(f"{_relative(path)}:{node.lineno} {name}")
+                    offenders.append(f"{_relative(path)}:{getattr(node, 'lineno', 0)} {name}")
         self.assertEqual(offenders, [])
 
     def test_postgres_saver_stays_in_persistence(self) -> None:

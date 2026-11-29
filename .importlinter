@@ -104,8 +104,18 @@ forbidden_modules =
 allow_indirect_imports = True
 ignore_imports =
     course_discovery.llm -> langchain_openrouter
-    course_discovery.research_agent.synthesis.nodes -> langchain_openrouter
 unmatched_ignore_imports_alerting = error
+
+[importlinter:contract:llm-callers]
+name = Only reasoning code calls a model
+type = forbidden
+source_modules =
+    course_discovery.effects
+    course_discovery.privacy
+    course_discovery.persistence
+forbidden_modules =
+    course_discovery.llm
+allow_indirect_imports = True
 
 [importlinter:contract:network]
 name = Network clients stay behind ports
