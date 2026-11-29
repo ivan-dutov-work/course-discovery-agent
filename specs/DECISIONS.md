@@ -409,7 +409,10 @@ leave it and append a new one that says which it replaces and what changed.
   ignore lists are snapshotted in `tests/test_architecture_static.py`, so growing one is a
   visible two-file change. Rules an import graph cannot see are source checks in the same file:
   no string-based imports, chat model classes named only in `llm.py` (a chat model built through `type(build_llm())(...)` is not caught), the Postgres saver only in
-  `persistence/`, an allowlist of third-party imports. Ruled out: moving the packages into the
+  `persistence/`, an allowlist of third-party imports. The topic vocabulary lives in `domain` with its
+  definitions because the tuple is derived from them (`courses.topics` is persisted and `jobs` and
+  `research_agent` both use it); splitting the definitions out would duplicate the keys. The initial
+  run state takes the user id as an argument, so a non-CLI caller cannot inherit a shared fake user. Ruled out: moving the packages into the
   layout in the proposal first (churn without a second interface to justify it), and
   `allow_indirect_imports = False` (it forbids a feature using the persistence layer at all).
   The check runs against the pull request's own copy of its rules, so it is evidence only

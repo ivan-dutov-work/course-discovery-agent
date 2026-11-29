@@ -38,7 +38,7 @@ async def main(variant: str, thread_id: str) -> None:
         graph = build_graph(checkpointer=saver)
         if variant == "library_default":
             graph = _LibraryDefault(graph)
-        await _stream_until_pause(graph, initial_state(QUERY), config, resume=False)
+        await _stream_until_pause(graph, initial_state(QUERY, "cli-user"), config, resume=False)
 
 
 if __name__ == "__main__":

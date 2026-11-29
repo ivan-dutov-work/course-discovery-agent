@@ -69,7 +69,7 @@ class FeedbackToNextRunScenario:
         thread_id = f"e2e-{uuid.uuid4()}"
         graph = build_graph()
         config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
-        await graph.ainvoke({**initial_state(QUERY), "user_id": user_id}, config)
+        await graph.ainvoke({**initial_state(QUERY, "cli-user"), "user_id": user_id}, config)
         for feedback in feedbacks:
             graph.update_state(config, {"manager_feedback": feedback})
             await graph.ainvoke(None, config)

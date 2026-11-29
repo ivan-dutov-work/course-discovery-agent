@@ -79,7 +79,7 @@ class CommandResumeTests(unittest.IsolatedAsyncioTestCase):
             await saver.setup()
             graph = build_graph(checkpointer=saver)
             with self.assertRaises(_Crash):
-                await graph.ainvoke(initial_state(QUERY), config)
+                await graph.ainvoke(initial_state(QUERY, "cli-user"), config)
         self.events.append("--resume--")
         async with _durable_saver() as saver:
             graph = build_graph(checkpointer=saver)

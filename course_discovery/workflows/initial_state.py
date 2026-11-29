@@ -5,10 +5,10 @@ from course_discovery.domain.state import AgentState
 from course_discovery.guardrails import redact_pii
 
 
-def initial_state(query: str) -> AgentState:
+def initial_state(query: str, user_id: str) -> AgentState:
     return {
         "user_query": redact_pii(query) or "",
-        "user_id": "cli-user",
+        "user_id": user_id,
         "search_filters": None,
         "valid_courses": [],
         "digest": None,

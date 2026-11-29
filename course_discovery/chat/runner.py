@@ -23,7 +23,7 @@ class GraphRunner:
             inputs = None
         else:
             register_thread(user_id, thread_id)
-            inputs = {**initial_state(text), "user_id": user_id}
+            inputs = initial_state(text, user_id)
         async for _ in self.graph.astream(
             inputs, config, stream_mode="updates", durability="sync"
         ):

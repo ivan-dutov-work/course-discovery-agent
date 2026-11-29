@@ -97,7 +97,7 @@ class PostgresIntegrationTests(unittest.IsolatedAsyncioTestCase):
         graph = build_graph()
         config: RunnableConfig = {"configurable": {"thread_id": run_id}}
         query = "Find free Python courses with certificate for beginners"
-        await graph.ainvoke(initial_state(query), config)
+        await graph.ainvoke(initial_state(query, "cli-user"), config)
         graph.update_state(config, {"manager_feedback": "approve"})
         result = await graph.ainvoke(None, config)
         return graph, config, result
@@ -118,7 +118,7 @@ class PostgresIntegrationTests(unittest.IsolatedAsyncioTestCase):
     async def test_courses_reach_the_cache_only_after_approval(self):
         graph = build_graph()
         config: RunnableConfig = {"configurable": {"thread_id": "run-pending"}}
-        await graph.ainvoke(initial_state(QUERY), config)
+        await graph.ainvoke(initial_state(QUERY, "cli-user"), config)
 
         self.assertGreater(_count(self.conn, "SELECT count(*) FROM pending_courses"), 0)
         self.assertEqual(_count(self.conn, "SELECT count(*) FROM courses"), 0)
@@ -132,7 +132,7 @@ class PostgresIntegrationTests(unittest.IsolatedAsyncioTestCase):
     async def test_discard_leaves_the_cache_empty_and_clears_the_staging(self):
         graph = build_graph()
         config: RunnableConfig = {"configurable": {"thread_id": "run-discard-pending"}}
-        await graph.ainvoke(initial_state(QUERY), config)
+        await graph.ainvoke(initial_state(QUERY, "cli-user"), config)
         self.assertGreater(_count(self.conn, "SELECT count(*) FROM pending_courses"), 0)
 
         graph.update_state(config, {"manager_feedback": "discard"})
@@ -155,7 +155,7 @@ class PostgresIntegrationTests(unittest.IsolatedAsyncioTestCase):
     async def test_write_failure_is_raised_and_leaves_no_partial_rows(self):
         graph = build_graph()
         config = _thread("run-write-fail")
-        await graph.ainvoke(initial_state(QUERY), config)
+        await graph.ainvoke(initial_state(QUERY, "cli-user"), config)
         graph.update_state(config, {"manager_feedback": "approve"})
         self.conn.execute("ALTER TABLE recommendation_events ADD CONSTRAINT no_events CHECK (false)")
         self.addCleanup(
@@ -193,7 +193,7 @@ class PostgresIntegrationTests(unittest.IsolatedAsyncioTestCase):
         saver = memory_saver()
         graph = build_graph(checkpointer=saver)
         config = _thread("run-sub")
-        await graph.ainvoke(initial_state(QUERY), config)
+        await graph.ainvoke(initial_state(QUERY, "cli-user"), config)
         before = _view(graph.get_state(config).values)
         staged_before = _count(self.conn, "SELECT count(*) FROM pending_courses")
 
@@ -218,7 +218,7 @@ class PostgresIntegrationTests(unittest.IsolatedAsyncioTestCase):
         async with _durable_saver() as saver:
             await saver.setup()
             first = build_graph(checkpointer=saver)
-            await first.ainvoke(initial_state(QUERY), config)
+            await first.ainvoke(initial_state(QUERY, "cli-user"), config)
             before = _view((await first.aget_state(config)).values)
         evidence = _count(self.conn, "SELECT count(*) FROM course_evidence")
 
@@ -278,7 +278,7 @@ class PostgresIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 await saver.setup()
                 graph = build_graph(checkpointer=saver)
                 with self.assertRaises(ConnectionError):
-                    await graph.ainvoke(initial_state(QUERY), config, durability=mode)
+                    await graph.ainvoke(initial_state(QUERY, "cli-user"), config, durability=mode)
                 written = len([c async for c in saver.alist(config)])
 
                 outage["active"] = False
@@ -295,7 +295,7 @@ class PostgresIntegrationTests(unittest.IsolatedAsyncioTestCase):
             research_compile_kwargs={"interrupt_before": ["save_verified_courses"]},
         )
         config = _thread("run-mid")
-        await graph.ainvoke(initial_state(QUERY), config)
+        await graph.ainvoke(initial_state(QUERY, "cli-user"), config)
 
         paused = graph.get_state(config, subgraphs=True)
         self.assertEqual(paused.next, ("course_research",))

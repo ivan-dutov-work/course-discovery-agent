@@ -72,7 +72,7 @@ class ChatReviewModeTests(unittest.IsolatedAsyncioTestCase):
             config = self._config()
             if first:
                 register_thread(self.user, self.thread_id)
-                inputs = {**initial_state(QUERY), "user_id": self.user}
+                inputs = {**initial_state(QUERY, "cli-user"), "user_id": self.user}
             else:
                 await graph.aupdate_state(config, {"manager_feedback": feedback})
                 inputs = None
@@ -190,7 +190,7 @@ class ChatReviewModeTests(unittest.IsolatedAsyncioTestCase):
             graph = build_graph(checkpointer=saver)
             config = {"configurable": {"thread_id": self.thread_id}, "recursion_limit": 60}
             register_thread(self.user, self.thread_id)
-            state = {**initial_state(QUERY), "user_id": self.user}
+            state = {**initial_state(QUERY, "cli-user"), "user_id": self.user}
             async for _ in graph.astream(state, config, stream_mode="updates", durability="sync"):
                 pass
         self.assertEqual(self.sent, [])

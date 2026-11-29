@@ -105,7 +105,7 @@ class GraphRetryTests(unittest.IsolatedAsyncioTestCase):
     async def test_gateway_recovers_from_transient_failures(self):
         parse, calls = self.flaky_parse([ConnectionError("a"), TimeoutError("b")])
         with patch.object(gateway_module, "_parse_filters", parse):
-            await build_graph().ainvoke(initial_state(QUERY), _config("r-recover"))
+            await build_graph().ainvoke(initial_state(QUERY, "cli-user"), _config("r-recover"))
 
         self.assertEqual(calls["n"], 3)
 
@@ -114,7 +114,7 @@ class GraphRetryTests(unittest.IsolatedAsyncioTestCase):
         graph = build_graph()
         with patch.object(gateway_module, "_parse_filters", parse):
             with self.assertRaises(ConnectionError):
-                await graph.ainvoke(initial_state(QUERY), _config("r-giveup"))
+                await graph.ainvoke(initial_state(QUERY, "cli-user"), _config("r-giveup"))
 
         self.assertEqual(calls["n"], RETRY_SETTINGS["max_attempts"])
 
@@ -122,7 +122,7 @@ class GraphRetryTests(unittest.IsolatedAsyncioTestCase):
         parse, calls = self.flaky_parse([ValueError("unparseable")])
         with patch.object(gateway_module, "_parse_filters", parse):
             result = await build_graph().ainvoke(
-                initial_state(QUERY), _config("r-perm")
+                initial_state(QUERY, "cli-user"), _config("r-perm")
             )
 
         self.assertEqual(calls["n"], 1)
@@ -160,7 +160,7 @@ class GraphRetryTests(unittest.IsolatedAsyncioTestCase):
         return siblings, final
 
     async def test_standalone_graph_resume_keeps_completed_sibling_writes(self):
-        state = initial_state(QUERY)
+        state = initial_state(QUERY, "cli-user")
         state.update(gateway_module.gateway_node(state))
 
         siblings, final = await self._resume_after_search_outage(
@@ -175,7 +175,7 @@ class GraphRetryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_subgraph_resume_reruns_completed_sibling_without_double_counting(self):
         siblings, final = await self._resume_after_search_outage(
-            build_graph(), initial_state(QUERY), "r-nested", research_values
+            build_graph(), initial_state(QUERY, "cli-user"), "r-nested", research_values
         )
 
         self.assertTrue(all(n == 2 for n in siblings.values()), siblings)
@@ -192,7 +192,7 @@ class GraphRetryTests(unittest.IsolatedAsyncioTestCase):
             search_nodes, "SEARCH_TIMEOUT_SECONDS", 0.01
         ):
             with self.assertRaises(TimeoutError):
-                await build_graph().ainvoke(initial_state(QUERY), _config("r-hang"))
+                await build_graph().ainvoke(initial_state(QUERY, "cli-user"), _config("r-hang"))
 
         self.assertTrue(all(n == RETRY_SETTINGS["max_attempts"] for n in calls.values()))
 
@@ -205,7 +205,7 @@ class GraphRetryTests(unittest.IsolatedAsyncioTestCase):
 
         with patch.object(TavilyClient, "search", broken):
             graph = build_graph()
-            await graph.ainvoke(initial_state(QUERY), _config("r-badsearch"))
+            await graph.ainvoke(initial_state(QUERY, "cli-user"), _config("r-badsearch"))
         result = await research_values(graph, "r-badsearch")
 
         self.assertTrue(all(n == 1 for n in calls.values()))
@@ -222,7 +222,7 @@ class GraphRetryTests(unittest.IsolatedAsyncioTestCase):
 
         graph = build_graph()
         config = _config("r-write")
-        await graph.ainvoke(initial_state(QUERY), config)
+        await graph.ainvoke(initial_state(QUERY, "cli-user"), config)
         graph.update_state(config, {"manager_feedback": "approve"})
         with patch.object(memory_nodes, "record_feedback", record):
             result = await graph.ainvoke(None, config)
@@ -239,7 +239,7 @@ class GraphRetryTests(unittest.IsolatedAsyncioTestCase):
 
         graph = build_graph()
         config = _config("r-integrity")
-        await graph.ainvoke(initial_state(QUERY), config)
+        await graph.ainvoke(initial_state(QUERY, "cli-user"), config)
         graph.update_state(config, {"manager_feedback": "approve"})
         with patch.object(memory_nodes, "record_feedback", record):
             with self.assertRaises(psycopg.errors.CheckViolation):
@@ -259,7 +259,7 @@ class GraphRetryTests(unittest.IsolatedAsyncioTestCase):
             return real(user_id)
 
         with patch.object(memory_nodes, "load_user_memory", load):
-            await build_graph().ainvoke(initial_state(QUERY), _config("r-read"))
+            await build_graph().ainvoke(initial_state(QUERY, "cli-user"), _config("r-read"))
 
         self.assertEqual(calls["n"], 3)
 
@@ -273,7 +273,7 @@ class GraphRetryTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(cache_nodes, "search_course_cache", search):
             with self.assertRaises(psycopg.errors.UndefinedTable):
                 await build_graph().ainvoke(
-                    initial_state(QUERY), _config("r-cache-read")
+                    initial_state(QUERY, "cli-user"), _config("r-cache-read")
                 )
 
         self.assertEqual(calls["n"], 1)
@@ -298,7 +298,7 @@ class GraphRetryTests(unittest.IsolatedAsyncioTestCase):
         set_gateway(FlakySubmit())
         graph = build_graph()
         config = _config("r-submit")
-        await graph.ainvoke(initial_state(QUERY), config)
+        await graph.ainvoke(initial_state(QUERY, "cli-user"), config)
         graph.update_state(config, {"manager_feedback": "approve"})
 
         result = await graph.ainvoke(None, config)

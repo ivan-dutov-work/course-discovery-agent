@@ -123,7 +123,7 @@ async def _run(graph) -> None:
     print(f"\nRun ID: {run_id}")
     print("\nStarting graph execution...\n")
 
-    first_state = initial_state(query)
+    first_state = initial_state(query, "cli-user")
     register_thread(first_state["user_id"], run_id)
     result = await _stream_until_pause(graph, first_state, config, resume=False)
 

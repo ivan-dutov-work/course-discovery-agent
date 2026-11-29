@@ -65,7 +65,7 @@ class RedactPiiFacadeTests(unittest.TestCase):
 
 class BoundaryTests(unittest.TestCase):
     def test_initial_state_never_holds_raw_query(self):
-        state = initial_state(RAW_QUERY)
+        state = initial_state(RAW_QUERY, "cli-user")
         for value in RAW_VALUES:
             self.assertNotIn(value, state["user_query"])
 
@@ -87,7 +87,7 @@ class BoundaryTests(unittest.TestCase):
             seen.append(query)
             return _fallback(query)
 
-        state = initial_state(RAW_QUERY)
+        state = initial_state(RAW_QUERY, "cli-user")
         state["user_query"] = RAW_QUERY
         with patch("course_discovery.app.gateway._parse_filters", side_effect=fake_parse):
             gateway_node(state)
@@ -108,12 +108,12 @@ class CheckpointPlacementTests(unittest.IsolatedAsyncioTestCase):
         return repr(saver.storage) + repr(saver.blobs) + repr(saver.writes)
 
     async def test_ingress_redaction_keeps_pii_out_of_every_checkpoint(self):
-        blob = await self._persisted_blob(initial_state(RAW_QUERY))
+        blob = await self._persisted_blob(initial_state(RAW_QUERY, "cli-user"))
         for value in RAW_VALUES:
             self.assertNotIn(value, blob)
 
     async def test_gateway_only_redaction_cannot_keep_pii_out_of_checkpoints(self):
-        state = initial_state("placeholder")
+        state = initial_state("placeholder", "cli-user")
         state["user_query"] = RAW_QUERY
         blob = await self._persisted_blob(state)
         self.assertIn("Anna Kovalenko", blob)

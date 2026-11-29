@@ -30,7 +30,7 @@ class StreamingRunTests(unittest.IsolatedAsyncioTestCase):
 
         with contextlib.redirect_stdout(out):
             state = await _stream_until_pause(
-                graph, initial_state(QUERY), config, resume=False
+                graph, initial_state(QUERY, "cli-user"), config, resume=False
             )
 
         lines = out.getvalue().splitlines()
@@ -47,7 +47,7 @@ class StreamingRunTests(unittest.IsolatedAsyncioTestCase):
 
         with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(GraphRecursionError):
             await _stream_until_pause(
-                graph, initial_state(QUERY), config, resume=False
+                graph, initial_state(QUERY, "cli-user"), config, resume=False
             )
 
 

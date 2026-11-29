@@ -75,7 +75,7 @@ class ReviewLoopTests(unittest.IsolatedAsyncioTestCase):
             visited: list[str] = []
             if first:
                 register_thread(USER, self.thread_id)
-                inputs = initial_state(QUERY)
+                inputs = initial_state(QUERY, "cli-user")
             else:
                 authorize_thread(USER, self.thread_id)
                 await graph.aupdate_state(self.config, {"manager_feedback": feedback})

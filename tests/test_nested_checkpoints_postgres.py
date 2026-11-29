@@ -44,7 +44,7 @@ class NestedCheckpointTests(unittest.IsolatedAsyncioTestCase):
             graph = build_graph(checkpointer=saver)
             try:
                 async for _ in graph.astream(
-                    initial_state(f"Find free Python courses {CANARY}"), config
+                    initial_state(f"Find free Python courses {CANARY}", "cli-user"), config
                 ):
                     pass
 

@@ -22,7 +22,7 @@ async def main(mode: str, thread_id: str) -> None:
     async with open_checkpointer() as saver:
         graph = build_graph(checkpointer=saver)
         await graph.ainvoke(
-            initial_state(QUERY),
+            initial_state(QUERY, "cli-user"),
             {"configurable": {"thread_id": thread_id}},
             durability=mode,
         )
