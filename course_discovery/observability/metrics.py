@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from typing import TYPE_CHECKING, Callable, Iterable, Mapping
+from typing import Callable, Iterable, Mapping, Protocol
 
 from opentelemetry import metrics
 from opentelemetry.metrics import CallbackOptions, Observation
@@ -16,8 +16,16 @@ from opentelemetry.sdk.metrics.view import ExplicitBucketHistogramAggregation, V
 from course_discovery.observability.logging import get_logger
 from course_discovery.observability.resource import build_resource
 
-if TYPE_CHECKING:
-    from course_discovery.effects.models import OutboxStats
+
+class OutboxStats(Protocol):
+    @property
+    def pending(self) -> int: ...
+
+    @property
+    def dead(self) -> int: ...
+
+    @property
+    def oldest_pending_age_seconds(self) -> float: ...
 
 logger = get_logger(__name__)
 
@@ -284,10 +292,10 @@ def record_delivery_latency(seconds: float) -> None:
     _instruments().outbox_latency.record(seconds)
 
 
-def register_outbox_gauges(read: Callable[[], "OutboxStats"]) -> None:
+def register_outbox_gauges(read: Callable[[], OutboxStats]) -> None:
     meter = _instruments().meter
 
-    def observe(select: Callable[["OutboxStats"], float]):
+    def observe(select: Callable[[OutboxStats], float]):
         def callback(_: CallbackOptions) -> Iterable[Observation]:
             try:
                 return [Observation(select(read()))]

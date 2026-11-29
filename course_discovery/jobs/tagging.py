@@ -8,7 +8,7 @@ from course_discovery.effects.gateway import EffectGateway
 from course_discovery.effects.models import Effect
 from course_discovery.effects.worker import Handler
 from course_discovery.persistence.postgres import open_connection
-from course_discovery.research_agent.tagging.vocabulary import TOPIC_VOCABULARY
+from course_discovery.domain.topics import TOPIC_VOCABULARY
 
 TAG_COURSE = "tag_course"
 MAX_TOPICS = 5

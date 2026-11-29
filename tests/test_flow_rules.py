@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from langchain_core.runnables import RunnableConfig
 
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.domain.models import UserMemory
 from course_discovery.domain.state import AgentState, ResearchState
 from course_discovery.effects.factory import set_gateway
@@ -127,7 +127,7 @@ class DeclaredWritesMatchRunTests(unittest.IsolatedAsyncioTestCase):
                         continue
                     seen.setdefault(node, set()).update(update)
 
-        await drain(graph.astream(_initial_state(QUERY), config, stream_mode="updates", subgraphs=True))
+        await drain(graph.astream(initial_state(QUERY), config, stream_mode="updates", subgraphs=True))
         graph.update_state(config, {"manager_feedback": "approve"})
         await drain(graph.astream(None, config, stream_mode="updates", subgraphs=True))
 
@@ -162,7 +162,7 @@ class CanaryTests(unittest.IsolatedAsyncioTestCase):
         graph = build_graph()
         config: RunnableConfig = {"configurable": {"thread_id": "canary-run"}}
         with patch.object(memory_nodes, "load_user_memory", return_value=memory):
-            await graph.ainvoke(_initial_state(f"{QUERY} {SUBJECT_CANARY}"), config)
+            await graph.ainvoke(initial_state(f"{QUERY} {SUBJECT_CANARY}"), config)
             graph.update_state(config, {"manager_feedback": "approve"})
             await graph.ainvoke(None, config)
         seen: dict[str, str] = {}

@@ -4,7 +4,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.domain.models import RoutingAction
 from course_discovery.persistence.checkpointer import memory_saver
 from course_discovery.privacy.flow_specs import FLOWS
@@ -124,7 +124,7 @@ class TopologyRunTests(unittest.IsolatedAsyncioTestCase):
     async def test_augment_reenters_research_at_gap_planning(self):
         graph = build_graph()
         config = {"configurable": {"thread_id": "topo-augment"}}
-        await self._visited(graph, _initial_state(QUERY), config)
+        await self._visited(graph, initial_state(QUERY), config)
 
         await graph.aupdate_state(
             config,
@@ -141,7 +141,7 @@ class TopologyRunTests(unittest.IsolatedAsyncioTestCase):
     async def test_parse_error_ends_in_discard_run(self):
         graph = build_graph()
         config = {"configurable": {"thread_id": "topo-parse-error"}}
-        state = _initial_state(QUERY)
+        state = initial_state(QUERY)
         del state["user_query"]
 
         visited = await self._visited(graph, state, config)
@@ -172,7 +172,7 @@ class TopologyRunTests(unittest.IsolatedAsyncioTestCase):
             "course_discovery.research_agent.search.nodes.TavilyClient.search",
             side_effect=ValueError("boom"),
         ):
-            visited = await self._visited(graph, _initial_state(QUERY), config)
+            visited = await self._visited(graph, initial_state(QUERY), config)
 
         values = await research_values(graph, "topo-search-error")
         self.assertIn("rank_and_summarize_courses", visited)

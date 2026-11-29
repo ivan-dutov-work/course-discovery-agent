@@ -12,7 +12,7 @@ from unittest.mock import patch
 import psycopg
 from test_integration_postgres import QUERY, _durable_saver, _thread
 
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.effects.factory import set_gateway
 from course_discovery.workflows import research_graph as research_module
 from course_discovery.workflows.outer_graph import build_graph
@@ -84,7 +84,7 @@ class ProcessKillTests(unittest.IsolatedAsyncioTestCase):
             await saver.setup()
             self.assertEqual([c async for c in saver.alist(_thread(thread_id))], [])
             graph = build_graph(checkpointer=saver)
-            await graph.ainvoke(_initial_state(QUERY), _thread(thread_id))
+            await graph.ainvoke(initial_state(QUERY), _thread(thread_id))
             state = await graph.aget_state(_thread(thread_id))
 
         self.assertEqual(state.next, ("await_human_review",))

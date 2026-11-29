@@ -18,7 +18,8 @@ from opentelemetry.sdk.trace.export import SpanExportResult
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
 from course_discovery.llm import FALLBACK_MODELS, PRIMARY_MODEL, ServedModelLogger
-from course_discovery.app.cli import _initial_state, _stream_until_pause
+from course_discovery.workflows.initial_state import initial_state
+from course_discovery.app.cli import _stream_until_pause
 from course_discovery.domain.models import DeliveryStatus
 from course_discovery.effects.factory import set_gateway
 from course_discovery.effects.gateway import InlineGateway, OutboxGateway
@@ -92,7 +93,7 @@ class TracingTestCase(unittest.IsolatedAsyncioTestCase):
         config = _config(run_id)
         with contextlib.redirect_stdout(io.StringIO()):
             paused = await _stream_until_pause(
-                graph, _initial_state(QUERY), config, resume=False
+                graph, initial_state(QUERY), config, resume=False
             )
             self.paused = paused
             self.pending = (await graph.aget_state(config)).next
@@ -206,7 +207,7 @@ class FailOpenTests(unittest.IsolatedAsyncioTestCase):
 
             with contextlib.redirect_stdout(io.StringIO()), self.assertLogs("opentelemetry", "ERROR"):
                 await _stream_until_pause(
-                    graph, _initial_state(QUERY), _config("run-dead"), resume=False
+                    graph, initial_state(QUERY), _config("run-dead"), resume=False
                 )
                 await graph.aupdate_state(_config("run-dead"), {"manager_feedback": "approve"})
                 result = await _stream_until_pause(graph, None, _config("run-dead"), resume=True)
@@ -310,7 +311,7 @@ class MetricsTests(MetricsTestCase):
         graph = build_graph()
         config = _config("run-degraded")
         with contextlib.redirect_stdout(io.StringIO()):
-            await _stream_until_pause(graph, _initial_state(QUERY), config, resume=False)
+            await _stream_until_pause(graph, initial_state(QUERY), config, resume=False)
             await graph.aupdate_state(config, {"manager_feedback": ""})
             await _stream_until_pause(graph, None, config, resume=True)
 

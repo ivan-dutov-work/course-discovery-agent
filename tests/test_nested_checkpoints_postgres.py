@@ -8,7 +8,7 @@ from unittest.mock import patch
 import psycopg
 from psycopg.rows import dict_row
 
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.effects.factory import set_gateway
 from course_discovery.effects.gateway import InlineGateway
 from course_discovery.effects.memory_store import InMemoryOutboxStore
@@ -44,7 +44,7 @@ class NestedCheckpointTests(unittest.IsolatedAsyncioTestCase):
             graph = build_graph(checkpointer=saver)
             try:
                 async for _ in graph.astream(
-                    _initial_state(f"Find free Python courses {CANARY}"), config
+                    initial_state(f"Find free Python courses {CANARY}"), config
                 ):
                     pass
 

@@ -7,7 +7,7 @@ from langgraph.graph import END, START, StateGraph
 from course_discovery.guardrails.injection import InjectionAction, screen_untrusted
 from course_discovery.jobs.tagging import TopicTagger
 from course_discovery.persistence.postgres import open_connection
-from course_discovery.research_agent.tagging.vocabulary import TOPIC_VOCABULARY
+from course_discovery.domain.topics import TOPIC_VOCABULARY
 
 _ALLOWED = frozenset(TOPIC_VOCABULARY)
 

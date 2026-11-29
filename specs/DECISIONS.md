@@ -404,7 +404,7 @@ leave it and append a new one that says which it replaces and what changed.
   `course_discovery`, SQL drivers stay at the edge, only repositories open connections, one LLM
   factory, only reasoning code (not `effects`, `privacy` or `persistence`) may import it, and
   network clients stay behind ports. `exhaustive` makes a new package fail until it
-  is given a layer. Eleven existing layer violations (and fourteen elsewhere) are listed as ignores and
+  is given a layer. Six existing layer violations (and fourteen elsewhere) are listed as ignores and
   `unmatched_ignore_imports_alerting = error` forces an entry out when its import is fixed; the
   ignore lists are snapshotted in `tests/test_architecture_static.py`, so growing one is a
   visible two-file change. Rules an import graph cannot see are source checks in the same file:

@@ -9,6 +9,7 @@ from langchain_core.runnables import RunnableConfig
 
 from course_discovery.llm import build_llm, llm_enabled
 from course_discovery.review.prompt import ROUTER_SYSTEM_PROMPT
+from course_discovery.domain.feedback import APPROVAL_PHRASES
 from course_discovery.domain.models import RoutingAction, RoutingDecision
 from course_discovery.domain.run_config import current_run_id, max_review_rounds, run_id_of
 from course_discovery.domain.state import AgentState
@@ -27,8 +28,6 @@ from course_discovery.observability.metrics import record_degradation, record_re
 logger = get_logger(__name__)
 
 _router_rate_limiter = InMemoryRateLimiter(requests_per_second=2, max_bucket_size=4)
-
-APPROVAL_PHRASES = frozenset({"approve", "publish", "approved", "looks good"})
 
 
 def _coerce_routing_decision(value: Any) -> RoutingDecision:

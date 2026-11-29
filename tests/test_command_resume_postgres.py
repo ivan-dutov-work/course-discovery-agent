@@ -8,7 +8,7 @@ from unittest.mock import patch
 import psycopg
 from test_integration_postgres import QUERY, _durable_saver, _thread
 
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.effects.factory import set_gateway
 from course_discovery.workflows import research_graph as research_module
 from course_discovery.workflows.outer_graph import build_graph
@@ -79,7 +79,7 @@ class CommandResumeTests(unittest.IsolatedAsyncioTestCase):
             await saver.setup()
             graph = build_graph(checkpointer=saver)
             with self.assertRaises(_Crash):
-                await graph.ainvoke(_initial_state(QUERY), config)
+                await graph.ainvoke(initial_state(QUERY), config)
         self.events.append("--resume--")
         async with _durable_saver() as saver:
             graph = build_graph(checkpointer=saver)

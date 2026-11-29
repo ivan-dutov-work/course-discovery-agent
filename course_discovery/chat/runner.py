@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from langchain_core.runnables import RunnableConfig
 
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.privacy import register_thread
 from course_discovery.resilience import RECURSION_LIMIT
 
@@ -23,7 +23,7 @@ class GraphRunner:
             inputs = None
         else:
             register_thread(user_id, thread_id)
-            inputs = {**_initial_state(text), "user_id": user_id}
+            inputs = {**initial_state(text), "user_id": user_id}
         async for _ in self.graph.astream(
             inputs, config, stream_mode="updates", durability="sync"
         ):

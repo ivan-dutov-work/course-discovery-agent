@@ -6,7 +6,7 @@ import unittest
 import uuid
 from unittest.mock import patch
 
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.effects.factory import set_gateway
 from course_discovery.effects.gateway import InlineGateway
 from course_discovery.effects.memory_store import InMemoryOutboxStore
@@ -50,7 +50,7 @@ class CuratorCheckpointTests(unittest.IsolatedAsyncioTestCase):
         config = {"configurable": {"thread_id": thread_id}}
         async with open_checkpointer() as saver:
             graph = build_graph(checkpointer=saver)
-            await graph.ainvoke({**_initial_state("python courses"), "user_id": "ckpt-user"}, config)
+            await graph.ainvoke({**initial_state("python courses"), "user_id": "ckpt-user"}, config)
             await graph.aupdate_state(config, {"manager_feedback": "discard: I'm done with udemy"})
             await graph.ainvoke(None, config)
             state = await graph.aget_state(config)

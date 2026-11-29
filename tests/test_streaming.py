@@ -8,7 +8,8 @@ from unittest.mock import patch
 
 from langgraph.errors import GraphRecursionError
 
-from course_discovery.app.cli import _initial_state, _stream_until_pause
+from course_discovery.workflows.initial_state import initial_state
+from course_discovery.app.cli import _stream_until_pause
 from course_discovery.workflows.outer_graph import build_graph
 
 QUERY = "Find free Python courses with certificate for beginners"
@@ -29,7 +30,7 @@ class StreamingRunTests(unittest.IsolatedAsyncioTestCase):
 
         with contextlib.redirect_stdout(out):
             state = await _stream_until_pause(
-                graph, _initial_state(QUERY), config, resume=False
+                graph, initial_state(QUERY), config, resume=False
             )
 
         lines = out.getvalue().splitlines()
@@ -46,7 +47,7 @@ class StreamingRunTests(unittest.IsolatedAsyncioTestCase):
 
         with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(GraphRecursionError):
             await _stream_until_pause(
-                graph, _initial_state(QUERY), config, resume=False
+                graph, initial_state(QUERY), config, resume=False
             )
 
 

@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from langgraph.graph import END, START, StateGraph
 
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.domain.models import ResearchRunMetrics, RoutingAction
 from course_discovery.domain.state import AgentState, ResearchInput, ResearchOutput, ResearchState
 from course_discovery.effects.factory import set_gateway
@@ -59,7 +59,7 @@ class ReducerEchoTests(unittest.IsolatedAsyncioTestCase):
 
     async def _first_pass(self, thread_id: str) -> tuple[dict, dict]:
         config = _config(thread_id)
-        await self._drain(_initial_state(QUERY), config)
+        await self._drain(initial_state(QUERY), config)
         return config, await research_values(self.graph, thread_id)
 
     async def test_rewrite_rounds_do_not_re_add_the_ledger(self):
@@ -140,7 +140,7 @@ class ReducerEchoTests(unittest.IsolatedAsyncioTestCase):
         config = _config("echo-plan-error")
 
         visited = []
-        async for _, chunk in graph.astream(_initial_state(QUERY), config, stream_mode="updates", subgraphs=True):
+        async for _, chunk in graph.astream(initial_state(QUERY), config, stream_mode="updates", subgraphs=True):
             visited.extend(name for name in chunk if not name.startswith("__"))
         state = await graph.aget_state(config)
 
@@ -180,7 +180,7 @@ class StaleResultBoundTests(unittest.IsolatedAsyncioTestCase):
     async def test_a_result_that_stays_stale_fails_after_the_bounded_retries(self):
         graph = build_graph()
         with self.assertRaises(StaleResearchResultError):
-            async for _ in graph.astream(_initial_state(QUERY), _config("stale-bound")):
+            async for _ in graph.astream(initial_state(QUERY), _config("stale-bound")):
                 pass
         self.assertEqual(self.runs, 1 + MAX_STALE_RETRIES)
 

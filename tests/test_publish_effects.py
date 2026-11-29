@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from langchain_core.runnables import RunnableConfig
 
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.domain.models import DeliveryStatus
 from course_discovery.effects.factory import build_gateway, set_gateway
 from course_discovery.effects.gateway import InlineGateway, OutboxGateway
@@ -38,7 +38,7 @@ def _config(run_id: str) -> RunnableConfig:
 
 
 async def _run_to_publish(graph, run_id: str) -> dict:
-    await graph.ainvoke(_initial_state(QUERY), _config(run_id))
+    await graph.ainvoke(initial_state(QUERY), _config(run_id))
     graph.update_state(_config(run_id), {"manager_feedback": "approve"})
     return await graph.ainvoke(None, _config(run_id))
 
@@ -119,7 +119,7 @@ class PublishEffectTests(unittest.IsolatedAsyncioTestCase):
 
         set_gateway(Unavailable())
         graph = build_graph()
-        await graph.ainvoke(_initial_state(QUERY), _config("run-down"))
+        await graph.ainvoke(initial_state(QUERY), _config("run-down"))
         graph.update_state(_config("run-down"), {"manager_feedback": "approve"})
 
         with self.assertRaises(ConnectionError):
@@ -133,7 +133,7 @@ class PublishEffectTests(unittest.IsolatedAsyncioTestCase):
     async def test_discard_submits_nothing(self):
         set_gateway(OutboxGateway(self.store))
         graph = build_graph()
-        await graph.ainvoke(_initial_state(QUERY), _config("run-discard"))
+        await graph.ainvoke(initial_state(QUERY), _config("run-discard"))
         graph.update_state(_config("run-discard"), {"manager_feedback": "discard"})
 
         result = await graph.ainvoke(None, _config("run-discard"))

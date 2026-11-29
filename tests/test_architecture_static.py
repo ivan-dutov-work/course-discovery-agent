@@ -39,15 +39,10 @@ EXPECTED_LAYERS = (
 EXPECTED_IGNORES = {
     "Layers point one way": {
         "course_discovery.workflows.outer_graph -> course_discovery.app.gateway",
-        "course_discovery.memory_curator.graph -> course_discovery.review.router",
         "course_discovery.memory_curator.graph -> course_discovery.research_agent.memory.repository",
         "course_discovery.effects.__main__ -> course_discovery.research_agent.cache.repository",
-        "course_discovery.observability.metrics -> course_discovery.effects.models",
         "course_discovery.observability.logging -> course_discovery.guardrails",
         "course_discovery.persistence.checkpointer -> course_discovery.privacy.registry",
-        "course_discovery.chat.runner -> course_discovery.app.cli",
-        "course_discovery.jobs.tagging -> course_discovery.research_agent.tagging.vocabulary",
-        "course_discovery.jobs.tagging_graph -> course_discovery.research_agent.tagging.vocabulary",
         "course_discovery.effects.handlers -> course_discovery.jobs.tagging",
     },
     "SQL drivers stay at the edge": {

@@ -5,7 +5,7 @@ import os
 import signal
 import sys
 
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.persistence.checkpointer import open_checkpointer
 from course_discovery.research_agent.cache import nodes as cache_nodes
 from course_discovery.workflows.outer_graph import build_graph
@@ -22,7 +22,7 @@ async def main(mode: str, thread_id: str) -> None:
     async with open_checkpointer() as saver:
         graph = build_graph(checkpointer=saver)
         await graph.ainvoke(
-            _initial_state(QUERY),
+            initial_state(QUERY),
             {"configurable": {"thread_id": thread_id}},
             durability=mode,
         )

@@ -8,8 +8,7 @@ from uuid import uuid4
 
 from langchain_core.runnables import RunnableConfig
 
-from course_discovery.domain.models import DeliveryStatus, ResearchRunMetrics
-from course_discovery.domain.state import AgentState
+from course_discovery.domain.models import DeliveryStatus
 from course_discovery.observability.logging import (
     classify_feedback,
     configure_logging,
@@ -32,25 +31,8 @@ from course_discovery.guardrails import redact_pii
 from course_discovery.persistence.checkpointer import open_checkpointer
 from course_discovery.privacy import IncompatibleThreadError, authorize_thread, register_thread
 from course_discovery.resilience import RECURSION_LIMIT
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.workflows.outer_graph import build_graph
-
-
-def _initial_state(query: str) -> AgentState:
-    return {
-        "user_query": redact_pii(query) or "",
-        "user_id": "cli-user",
-        "search_filters": None,
-        "valid_courses": [],
-        "digest": None,
-        "metrics": ResearchRunMetrics(),
-        "manager_feedback": None,
-        "feedback_history": [],
-        "rewrite_instructions": None,
-        "routing_decision": None,
-        "publish_status": None,
-        "discard_reason": None,
-        "memory_update": None,
-    }
 
 
 async def main() -> None:
@@ -141,9 +123,9 @@ async def _run(graph) -> None:
     print(f"\nRun ID: {run_id}")
     print("\nStarting graph execution...\n")
 
-    initial_state = _initial_state(query)
-    register_thread(initial_state["user_id"], run_id)
-    result = await _stream_until_pause(graph, initial_state, config, resume=False)
+    first_state = initial_state(query)
+    register_thread(first_state["user_id"], run_id)
+    result = await _stream_until_pause(graph, first_state, config, resume=False)
 
     for _ in range(10):
         if not (await graph.aget_state(config)).next:
@@ -188,7 +170,7 @@ async def _run(graph) -> None:
         )
 
         try:
-            authorize_thread(initial_state["user_id"], run_id)
+            authorize_thread(first_state["user_id"], run_id)
         except IncompatibleThreadError as exc:
             print(f"{exc}. Start a new run; this thread cannot be resumed.")
             raise SystemExit(1) from exc
@@ -203,7 +185,7 @@ async def _run(graph) -> None:
                 "thread_id": run_id,
             },
         )
-        register_thread(initial_state["user_id"], run_id)
+        register_thread(first_state["user_id"], run_id)
         result = await _stream_until_pause(graph, None, config, resume=True)
 
         publish_status = result.get("publish_status")

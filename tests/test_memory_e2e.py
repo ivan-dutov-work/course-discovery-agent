@@ -10,7 +10,7 @@ import psycopg
 from langchain_core.runnables import RunnableConfig
 
 from course_discovery.app import gateway as gateway_module
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.effects.factory import set_gateway
 from course_discovery.effects.gateway import InlineGateway
 from course_discovery.effects.memory_store import InMemoryOutboxStore
@@ -69,7 +69,7 @@ class FeedbackToNextRunScenario:
         thread_id = f"e2e-{uuid.uuid4()}"
         graph = build_graph()
         config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
-        await graph.ainvoke({**_initial_state(QUERY), "user_id": user_id}, config)
+        await graph.ainvoke({**initial_state(QUERY), "user_id": user_id}, config)
         for feedback in feedbacks:
             graph.update_state(config, {"manager_feedback": feedback})
             await graph.ainvoke(None, config)

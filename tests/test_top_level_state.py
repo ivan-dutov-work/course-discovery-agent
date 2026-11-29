@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from course_discovery.app import cli
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.app.gateway import _fallback_parse_filters
 from course_discovery.domain.models import DeliveryStatus, RoutingAction, SearchFilters
 from course_discovery.domain.state import AgentState, ResearchState
@@ -95,17 +95,17 @@ class TopLevelStateTests(unittest.IsolatedAsyncioTestCase):
 
     def test_removed_channels_are_gone_and_the_top_level_is_exactly_the_declared_set(self):
         self.assertFalse(REMOVED_CHANNELS & set(AgentState.__annotations__))
-        self.assertFalse(REMOVED_CHANNELS & set(_initial_state(QUERY)))
+        self.assertFalse(REMOVED_CHANNELS & set(initial_state(QUERY)))
         self.assertEqual(set(AgentState.__annotations__), TOP_LEVEL_CHANNELS)
         self.assertFalse(RESEARCH_PRIVATE_CHANNELS & set(AgentState.__annotations__))
-        self.assertFalse(RESEARCH_PRIVATE_CHANNELS & set(_initial_state(QUERY)))
+        self.assertFalse(RESEARCH_PRIVATE_CHANNELS & set(initial_state(QUERY)))
         self.assertLessEqual(RESEARCH_PRIVATE_CHANNELS, set(ResearchState.__annotations__))
         self.assertNotIn("feedback_history", ResearchState.__annotations__)
 
     async def test_publish_path_visits_every_node_and_every_channel_has_its_value(self):
         config = _config("tls-publish")
 
-        first = await self._top_level(_initial_state(QUERY), config)
+        first = await self._top_level(initial_state(QUERY), config)
         paused = await self._values(config)
 
         self.assertEqual(
@@ -154,7 +154,7 @@ class TopLevelStateTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_rewrite_then_approve_keeps_one_history_entry_per_round(self):
         config = _config("tls-rewrite")
-        await self._top_level(_initial_state(QUERY), config)
+        await self._top_level(initial_state(QUERY), config)
 
         visited = await self._review(config, "rewrite: shorter digest please")
         mid = await self._values(config)
@@ -177,7 +177,7 @@ class TopLevelStateTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_augment_reenters_research_and_clears_the_inbox(self):
         config = _config("tls-augment")
-        await self._top_level(_initial_state(QUERY), config)
+        await self._top_level(initial_state(QUERY), config)
 
         visited = []
         await self.graph.aupdate_state(config, {"manager_feedback": "augment: more courses"})
@@ -195,7 +195,7 @@ class TopLevelStateTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_reset_reparses_from_the_last_history_entry_and_consumes_the_signal(self):
         config = _config("tls-reset")
-        await self._top_level(_initial_state(QUERY), config)
+        await self._top_level(initial_state(QUERY), config)
         parsed: list[str] = []
 
         def record(query):
@@ -218,7 +218,7 @@ class TopLevelStateTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_discard_by_feedback_ends_through_the_outcome_record_without_publishing(self):
         config = _config("tls-discard")
-        await self._top_level(_initial_state(QUERY), config)
+        await self._top_level(initial_state(QUERY), config)
 
         visited = await self._review(config, "discard")
         final = await self._values(config)
@@ -242,7 +242,7 @@ class TopLevelStateTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_gateway_failure_signals_through_discard_reason_alone(self):
         config = _config("tls-gateway")
-        state = _initial_state(QUERY)
+        state = initial_state(QUERY)
         del state["user_query"]
 
         visited = await self._top_level(state, config)
@@ -258,7 +258,7 @@ class TopLevelStateTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_review_budget_comes_from_config_and_counts_history(self):
         config = _config("tls-budget", max_review_rounds=1)
-        await self._top_level(_initial_state(QUERY), config)
+        await self._top_level(initial_state(QUERY), config)
 
         await self._review(config, "rewrite: one")
         self.assertTrue(await self._is_paused(config))
@@ -273,7 +273,7 @@ class TopLevelStateTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_approval_in_the_last_allowed_round_still_publishes(self):
         config = _config("tls-last-round", max_review_rounds=1)
-        await self._top_level(_initial_state(QUERY), config)
+        await self._top_level(initial_state(QUERY), config)
 
         await self._review(config, "approve")
         final = await self._values(config)
@@ -283,7 +283,7 @@ class TopLevelStateTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_gateway_failure_during_reset_discards_the_run(self):
         config = _config("tls-reset-fail")
-        await self._top_level(_initial_state(QUERY), config)
+        await self._top_level(initial_state(QUERY), config)
 
         with patch("course_discovery.app.gateway._parse_filters", side_effect=ValueError("bad")):
             visited = await self._review(config, "reset: something else")
@@ -306,7 +306,7 @@ class TopLevelStateTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.graph.aget_state(config)).next, ())
 
     async def test_budget_is_supplied_per_invocation_and_not_persisted_in_the_checkpoint(self):
-        await self._top_level(_initial_state(QUERY), _config("tls-resume", max_review_rounds=1))
+        await self._top_level(initial_state(QUERY), _config("tls-resume", max_review_rounds=1))
         await self._review(_config("tls-resume", max_review_rounds=1), "rewrite: one")
 
         await self._review(_config("tls-resume"), "rewrite: two")
@@ -318,7 +318,7 @@ class TopLevelStateTests(unittest.IsolatedAsyncioTestCase):
         research = build_research_graph()
 
         async def replans(thread: str, **budgets) -> int:
-            state = _initial_state(QUERY)
+            state = initial_state(QUERY)
             state["search_filters"] = SearchFilters(
                 topic="python", max_price=0, level="beginner", content_languages=["fr"]
             )
