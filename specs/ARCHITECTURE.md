@@ -305,6 +305,27 @@ every invocation, and a resume that omits a key falls back to the default
 `discard_run` and `record_review_outcome` write no channel; `send_approved_courses` writes
 only `publish_status`.
 
+## Layer rules
+
+Dependencies point down this list; nothing imports upward. Siblings joined by `|` are independent.
+
+1. `app | chat` (CLI, prompts, LLM factory, gateway; the Telegram surface)
+2. `workflows` (graph wiring)
+3. `research_agent | review | memory_curator | conversation | jobs` (nodes, rules, thread selection, scheduled jobs)
+4. `effects | privacy`
+5. `persistence`
+6. `resilience`
+7. `guardrails`
+8. `observability`
+9. `domain` (state and models; imports nothing from the project)
+
+`pii_redaction` is a standalone package. SQL drivers are imported only at the persistence edge,
+and only repositories open connections. The contracts and the ignore list of known violations are
+in `.importlinter`; the violations are the same things the known gaps describe, mainly features
+importing the LLM factory and prompts from `app`. `tests/test_architecture.py` proves each rule
+fails when broken and `tests/test_architecture_static.py` checks the config and the rules an
+import graph cannot see (`DECISIONS.md`, "Layer rules are enforced by import-linter").
+
 ## Known gaps
 
 Each of these is a stand-in that the article should name as such, not a finished

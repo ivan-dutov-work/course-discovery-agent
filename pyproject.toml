@@ -27,9 +27,13 @@ en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/dow
 
 [dependency-groups]
 dev = [
+    "import-linter>=2.17",
     "pytest>=9.1.1",
     "pytest-xdist>=3.8.0",
     "pyyaml>=6.0.3",
+]
+lint = [
+    "zizmor==1.33.1",
 ]
 
 [tool.pytest.ini_options]
