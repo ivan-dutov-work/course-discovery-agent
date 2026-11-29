@@ -23,7 +23,6 @@ layers =
     domain
 ignore_imports =
     course_discovery.workflows.outer_graph -> course_discovery.app.gateway
-    course_discovery.memory_curator.graph -> course_discovery.research_agent.memory.repository
     course_discovery.effects.__main__ -> course_discovery.research_agent.cache.repository
     course_discovery.observability.logging -> course_discovery.guardrails
     course_discovery.persistence.checkpointer -> course_discovery.privacy.registry
