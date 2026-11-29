@@ -185,7 +185,7 @@ evals/
 | Trigger | What runs | Gate |
 |---|---|---|
 | Every push and PR; target under 5 minutes; no key, no network | L0, L1a, L1b stubbed, L2, L3 on `MemorySaver` with the hashing embedder; a pgvector service container for the Postgres tests (including the L3 wrong-owner and stale-thread scenarios) | Hard block, 100% |
-| PR touching prompts, `app/llm.py`, graders or the catalog (path filter) | L1b replayed from cassettes, judge verdicts cached, re-scored; strict replay, the network is off and a missing cassette fails the job | Block when the paired difference to the baseline is worse than the MDE |
+| PR touching prompts, `llm.py`, graders or the catalog (path filter) | L1b replayed from cassettes, judge verdicts cached, re-scored; strict replay, the network is off and a missing cassette fails the job | Block when the paired difference to the baseline is worse than the MDE |
 | Nightly, and a `run-live-evals` PR label | L1b live and L4: k = 5 trials, pass^k, judge majority of 3, fault injection, injection probes; hard cost cap of $2 per job | Alert; block only for the label or a model or prompt change |
 | Weekly, by a person | Read 10 to 20 traces; judge TPR and TNR on the labelled set; refresh adversarial samples; check for saturation | Process |
 | Deploy | contract version check and checkpoint fixtures (`DECISIONS.md` runbook) | Block |

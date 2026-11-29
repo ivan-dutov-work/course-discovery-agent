@@ -6,10 +6,10 @@ from typing import Any
 from datetime import datetime
 
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_openrouter import ChatOpenRouter
+from langchain_core.language_models import BaseChatModel
 
-from course_discovery.app.llm import build_llm, llm_enabled
-from course_discovery.app.prompts import SYNTHESIZER_SYSTEM_PROMPT
+from course_discovery.llm import build_llm, llm_enabled
+from course_discovery.research_agent.synthesis.prompt import SYNTHESIZER_SYSTEM_PROMPT
 from course_discovery.domain.models import (
     CourseCandidate,
     RoutingAction,
@@ -98,7 +98,7 @@ def _untrusted_text(course: CourseCandidate) -> str:
 
 
 def _highlight_with_retry(
-    llm: ChatOpenRouter,
+    llm: BaseChatModel,
     course: CourseCandidate,
     rewrite_instructions: str | None,
     *,

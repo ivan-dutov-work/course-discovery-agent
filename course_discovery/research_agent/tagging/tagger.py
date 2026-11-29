@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
-from course_discovery.app.prompts import TAGGER_SYSTEM_PROMPT
+from course_discovery.research_agent.tagging.prompt import TAGGER_SYSTEM_PROMPT
 from course_discovery.research_agent.tagging.vocabulary import TOPIC_VOCABULARY
 
 _ALLOWED = frozenset(TOPIC_VOCABULARY)
