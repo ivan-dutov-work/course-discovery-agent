@@ -6,7 +6,7 @@ import unittest
 
 from langchain_core.callbacks import BaseCallbackHandler
 
-from course_discovery.app.llm import TAGGER_MODEL, build_llm
+from course_discovery.llm import TAGGER_MODEL, build_llm
 from course_discovery.research_agent.search.mock_catalog import CATALOG
 from course_discovery.research_agent.tagging.tagger import CourseForTagging, tag_course
 

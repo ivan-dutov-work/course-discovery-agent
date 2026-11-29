@@ -9,7 +9,7 @@ Integration tests need `docker compose up -d` and
 
 ## Graph and state
 
-- Bounded workflow with four LLM nodes through `build_llm()`: `app/llm.py` (§1, §8.2).
+- Bounded workflow with four LLM nodes through `build_llm()`: `llm.py` (§1, §8.2).
 - Reducers on parallel-written channels (`tavily_results`, `completed_queries`,
   `research_notes`); `extracted_candidates` is a plain list (§2.2; open question in BACKLOG).
 - Top-level state slimmed from 34 to 15 channels (counted 2026-10-06 from `AgentState`; `ResearchState` has 23, nine shared with the outer state and fourteen private): run id is the `thread_id`, review and research
@@ -61,7 +61,7 @@ Integration tests need `docker compose up -d` and
 - `RetryPolicy` on read-only and idempotent nodes, retrying transient errors only:
   `resilience.py`, `tests/test_retries.py` (§7.1).
 - Client-level timeouts: LLM request, search `wait_for`, Postgres connect and statement (§7.2).
-- OpenRouter as the single LLM gateway with a server-side fallback list: `app/llm.py`,
+- OpenRouter as the single LLM gateway with a server-side fallback list: `llm.py`,
   `tests/test_llm.py` (§8.2).
 - In-process rate limiter on the router LLM (§8.3).
 - Graceful degradation paths: no key means deterministic parse and summary; no database
@@ -112,7 +112,7 @@ Integration tests need `docker compose up -d` and
 
 ## Architecture and CI
 
-- Layer rules enforced in CI: six import-linter contracts with a frozen ignore list (35 frozen ignores, 18 of them layer violations), 34 tests that break each rule on purpose, and source checks for string imports, chat-model construction, the Postgres saver and third-party imports: `.importlinter`, `tests/test_architecture.py`, `tests/test_architecture_static.py`.
+- Layer rules enforced in CI: six import-linter contracts with a frozen ignore list (28 frozen ignores, 11 of them layer violations), 34 tests that break each rule on purpose, and source checks for string imports, chat-model construction, the Postgres saver and third-party imports: `.importlinter`, `tests/test_architecture.py`, `tests/test_architecture_static.py`.
 - CI workflow hardened: actions pinned by commit SHA, uv pinned with required checksums, service image pinned by digest, no default token permissions, workflow lint (`zizmor`, hash-locked in the `lint` group), Dependabot for actions and Python: `.github/workflows/ci.yml`, `.github/dependabot.yml`. All three jobs pass under `act` from a clean copy of the tree: `scripts/act_ci.sh`, `.actrc`.
 
 ## Article

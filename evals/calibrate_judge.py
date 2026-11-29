@@ -89,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.rescore:
         results = json.loads(stored.read_text())["results"]
     else:
-        from course_discovery.app.llm import JUDGE_MODEL
+        from course_discovery.llm import JUDGE_MODEL
 
         results = run_judge(load_items())
         stored.write_text(

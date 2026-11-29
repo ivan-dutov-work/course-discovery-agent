@@ -28,6 +28,7 @@ EXPECTED_LAYERS = (
     "research_agent | review | memory_curator | conversation | jobs",
     "effects | privacy",
     "persistence",
+    "llm",
     "resilience",
     "guardrails",
     "observability",
@@ -36,13 +37,6 @@ EXPECTED_LAYERS = (
 
 EXPECTED_IGNORES = {
     "Layers point one way": {
-        "course_discovery.review.router -> course_discovery.app.llm",
-        "course_discovery.review.router -> course_discovery.app.prompts",
-        "course_discovery.research_agent.synthesis.nodes -> course_discovery.app.llm",
-        "course_discovery.research_agent.synthesis.nodes -> course_discovery.app.prompts",
-        "course_discovery.research_agent.tagging.tagger -> course_discovery.app.prompts",
-        "course_discovery.memory_curator.graph -> course_discovery.app.llm",
-        "course_discovery.memory_curator.graph -> course_discovery.app.prompts",
         "course_discovery.workflows.outer_graph -> course_discovery.app.gateway",
         "course_discovery.memory_curator.graph -> course_discovery.review.router",
         "course_discovery.memory_curator.graph -> course_discovery.research_agent.memory.repository",
@@ -71,7 +65,7 @@ EXPECTED_IGNORES = {
         "course_discovery.jobs.__main__ -> course_discovery.effects.postgres_store",
     },
     "One LLM factory": {
-        "course_discovery.app.llm -> langchain_openrouter",
+        "course_discovery.llm -> langchain_openrouter",
         "course_discovery.research_agent.synthesis.nodes -> langchain_openrouter",
     },
     "Network clients stay behind ports": {
@@ -84,7 +78,7 @@ CHAT_MODEL_CLASS = re.compile(
     r"Chat(OpenRouter|OpenAI|Anthropic|Google|Mistral|Ollama|Bedrock|Groq|Cohere|Fireworks|Together|DeepSeek|Vertex|Azure)"
 )
 DYNAMIC_IMPORT_ALLOWED = {"course_discovery/app/cli.py"}
-LLM_CONSTRUCTION_ALLOWED = {"course_discovery/app/llm.py"}
+LLM_CONSTRUCTION_ALLOWED = {"course_discovery/llm.py"}
 THIRD_PARTY_ALLOWED = {
     "cryptography",
     "dotenv",
