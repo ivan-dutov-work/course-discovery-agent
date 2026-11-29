@@ -309,20 +309,22 @@ only `publish_status`.
 
 Dependencies point down this list; nothing imports upward. Siblings joined by `|` are independent.
 
-1. `app | chat` (CLI, prompts, LLM factory, gateway; the Telegram surface)
+1. `app | chat` (CLI, gateway; the Telegram surface)
 2. `workflows` (graph wiring)
 3. `research_agent | review | memory_curator | conversation | jobs` (nodes, rules, thread selection, scheduled jobs)
 4. `effects | privacy`
 5. `persistence`
-6. `resilience`
-7. `guardrails`
-8. `observability`
-9. `domain` (state and models; imports nothing from the project)
+6. `llm` (the one chat-model factory)
+7. `resilience`
+8. `guardrails`
+9. `observability`
+10. `domain` (state and models; imports nothing from the project)
 
 `pii_redaction` is a standalone package. SQL drivers are imported only at the persistence edge,
 and only repositories open connections. The contracts and the ignore list of known violations are
-in `.importlinter`; the violations are the same things the known gaps describe, mainly features
-importing the LLM factory and prompts from `app`. `tests/test_architecture.py` proves each rule
+in `.importlinter`; the violations are the same things the known gaps describe, mainly lower layers
+importing features and `app`. Each feature owns its system prompt in a `prompt.py` next to the code
+that uses it. `tests/test_architecture.py` proves each rule
 fails when broken and `tests/test_architecture_static.py` checks the config and the rules an
 import graph cannot see (`DECISIONS.md`, "Layer rules are enforced by import-linter").
 

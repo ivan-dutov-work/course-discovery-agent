@@ -6,12 +6,10 @@ import unittest
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from course_discovery.app.gateway import _parse_filters
-from course_discovery.app.llm import build_llm
-from course_discovery.app.prompts import (
-    CURATOR_SYSTEM_PROMPT,
-    GATEWAY_SYSTEM_PROMPT,
-    ROUTER_SYSTEM_PROMPT,
-)
+from course_discovery.llm import build_llm
+from course_discovery.app.gateway import GATEWAY_SYSTEM_PROMPT
+from course_discovery.memory_curator.prompt import CURATOR_SYSTEM_PROMPT
+from course_discovery.review.prompt import ROUTER_SYSTEM_PROMPT
 from course_discovery.domain.models import RoutingAction, RoutingDecision
 from course_discovery.memory_curator.tools import TOOLS, WRITABLE_FIELDS, propose, tool_specs
 

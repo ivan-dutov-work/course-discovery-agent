@@ -12,7 +12,7 @@ from langchain_core.runnables import RunnableConfig
 
 from course_discovery.app import gateway as gateway_module
 from course_discovery.app.cli import _initial_state
-from course_discovery.app.llm import build_llm
+from course_discovery.llm import build_llm
 from course_discovery.domain.models import DeliveryStatus, RoutingAction, SearchFilters
 from course_discovery.effects.factory import set_gateway
 from course_discovery.effects.gateway import InlineGateway

@@ -7,8 +7,8 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.rate_limiters import InMemoryRateLimiter
 from langchain_core.runnables import RunnableConfig
 
-from course_discovery.app.llm import build_llm, llm_enabled
-from course_discovery.app.prompts import ROUTER_SYSTEM_PROMPT
+from course_discovery.llm import build_llm, llm_enabled
+from course_discovery.review.prompt import ROUTER_SYSTEM_PROMPT
 from course_discovery.domain.models import RoutingAction, RoutingDecision
 from course_discovery.domain.run_config import current_run_id, max_review_rounds, run_id_of
 from course_discovery.domain.state import AgentState
