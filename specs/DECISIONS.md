@@ -398,16 +398,17 @@ leave it and append a new one that says which it replaces and what changed.
   calibration script refuses to report if a test id appears in the tuning record.
 
 - **Layer rules are enforced by import-linter, with a frozen ignore list.** `.importlinter`
-  holds six contracts: layers point one way (`app | chat`, `workflows`, the independent features
+  holds seven contracts: layers point one way (`app | chat`, `workflows`, the independent features
   `research_agent | review | memory_curator | conversation | jobs`, `effects | privacy`, `persistence`, `llm`, `resilience`,
   `guardrails`, `observability`, `domain`), `pii_redaction` imports nothing from
   `course_discovery`, SQL drivers stay at the edge, only repositories open connections, one LLM
-  factory, and network clients stay behind ports. `exhaustive` makes a new package fail until it
-  is given a layer. Eleven existing layer violations (and seventeen elsewhere) are listed as ignores and
+  factory, only reasoning code (not `effects`, `privacy` or `persistence`) may import it, and
+  network clients stay behind ports. `exhaustive` makes a new package fail until it
+  is given a layer. Eleven existing layer violations (and fourteen elsewhere) are listed as ignores and
   `unmatched_ignore_imports_alerting = error` forces an entry out when its import is fixed; the
   ignore lists are snapshotted in `tests/test_architecture_static.py`, so growing one is a
   visible two-file change. Rules an import graph cannot see are source checks in the same file:
-  no string-based imports, chat models built only in `llm.py`, the Postgres saver only in
+  no string-based imports, chat model classes named only in `llm.py` (a chat model built through `type(build_llm())(...)` is not caught), the Postgres saver only in
   `persistence/`, an allowlist of third-party imports. Ruled out: moving the packages into the
   layout in the proposal first (churn without a second interface to justify it), and
   `allow_indirect_imports = False` (it forbids a feature using the persistence layer at all).

@@ -323,8 +323,9 @@ Dependencies point down this list; nothing imports upward. Siblings joined by `|
 `pii_redaction` is a standalone package. SQL drivers are imported only at the persistence edge,
 and only repositories open connections. The contracts and the ignore list of known violations are
 in `.importlinter`; the violations are the same things the known gaps describe, mainly lower layers
-importing features and `app`. Each feature owns its system prompt in a `prompt.py` next to the code
-that uses it. `tests/test_architecture.py` proves each rule
+importing features and `app`. Each LLM node owns its system prompt in a `prompt.py` next to the code
+that uses it (the gateway's is in `app/gateway.py`; the injection screen and thread selector keep
+theirs beside their Decisions API calls). `tests/test_architecture.py` proves each rule
 fails when broken and `tests/test_architecture_static.py` checks the config and the rules an
 import graph cannot see (`DECISIONS.md`, "Layer rules are enforced by import-linter").
 
