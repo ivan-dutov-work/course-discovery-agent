@@ -20,8 +20,10 @@ COURSE = CourseCandidate(
 )
 
 
-def invoke(feedback: list[str], run_id: str = "run-1", user_id: str | None = USER) -> dict:
-    return build_curator_graph().invoke(
+def invoke(
+    profiles: FakeProfiles, feedback: list[str], run_id: str = "run-1", user_id: str | None = USER
+) -> dict:
+    return build_curator_graph(profiles).invoke(
         {
             "user_id": user_id,
             "feedback_history": feedback,
@@ -49,7 +51,7 @@ class CuratorCaseTests(unittest.TestCase):
             self.profiles.memories[USER] = stored
         self.model = ScriptedModel(script)
         self.degradation = install_curator(self, self.model, self.profiles)
-        return invoke(feedback, **kwargs)
+        return invoke(self.profiles, feedback, **kwargs)
 
     def test_this_run_statement_writes_nothing(self):
         result = self.run_with(
@@ -343,7 +345,7 @@ class CuratorDegradationTests(unittest.TestCase):
     def test_without_an_llm_key_the_curator_is_skipped(self):
         with patch.dict(os.environ, {}, clear=False):
             os.environ.pop("OPENROUTER_API_KEY", None)
-            self.assertEqual(invoke(["I'm done with Udemy"])["memory_update"], "skipped:no_llm")
+            self.assertEqual(invoke(FakeProfiles(), ["I'm done with Udemy"])["memory_update"], "skipped:no_llm")
 
 
 @unittest.skipUnless(os.getenv("TEST_DATABASE_URL"), "TEST_DATABASE_URL not set")

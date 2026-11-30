@@ -19,6 +19,7 @@ from course_discovery.privacy.flow import NodeFlow, Violation, check_flows, pii_
 from course_discovery.privacy.flow_specs import EDGES, FLOWS
 from course_discovery.privacy.sources import NOT_USER_DATA, USER_DATA_SOURCES
 from course_discovery.memory_curator import build_curator_graph
+from course_discovery.research_agent.memory.store import PostgresUserMemoryStore
 from course_discovery.workflows.outer_graph import build_graph
 from course_discovery.workflows.research_graph import build_research_graph
 
@@ -31,7 +32,7 @@ def _graph_nodes() -> set[str]:
     names = (
         set(build_graph().get_graph().nodes)
         | set(build_research_graph().get_graph().nodes)
-        | set(build_curator_graph().get_graph().nodes)
+        | set(build_curator_graph(PostgresUserMemoryStore()).get_graph().nodes)
     )
     return names - {"__start__", "__end__"}
 

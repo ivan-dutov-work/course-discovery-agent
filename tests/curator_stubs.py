@@ -8,6 +8,7 @@ from langchain_core.messages import AIMessage
 
 from course_discovery.domain.models import MemoryPatch, UserMemory
 from course_discovery.memory_curator import graph as curator_graph
+from course_discovery.workflows import outer_graph
 from course_discovery.research_agent.memory.repository import apply_patch, redact_patch
 
 
@@ -74,12 +75,8 @@ def install_curator(test, model: ScriptedModel | None, profiles: FakeProfiles | 
         "build_llm": lambda *a, **k: model,
         "record_degradation": degradation,
     }
-    if profiles is not None:
-        patches.update(
-            load_user_memory=profiles.load,
-            memory_update_exists=profiles.exists,
-            save_user_memory=profiles.save,
-        )
     for name, value in patches.items():
         stack.enter_context(patch.object(curator_graph, name, value))
+    if profiles is not None:
+        stack.enter_context(patch.object(outer_graph, "PostgresUserMemoryStore", lambda: profiles))
     return degradation

@@ -10,6 +10,7 @@ from course_discovery.domain.models import RoutingAction
 from course_discovery.domain.run_config import chat_mode
 from course_discovery.domain.state import AgentState
 from course_discovery.memory_curator import build_curator_graph
+from course_discovery.research_agent.memory.store import PostgresUserMemoryStore
 from course_discovery.observability.logging import get_logger
 from course_discovery.persistence.checkpointer import memory_saver
 from course_discovery.research_agent.cache.nodes import (
@@ -92,7 +93,7 @@ def build_graph(checkpointer=None, research_compile_kwargs=None):
     builder.add_node("promote_approved_courses", promote_approved_courses_node, retry_policy=retry)
     builder.add_node("drop_pending_courses", drop_pending_courses_node, retry_policy=retry)
     builder.add_node("record_review_outcome", user_memory_update_node, retry_policy=retry)
-    builder.add_node("curate_user_memory", build_curator_graph())
+    builder.add_node("curate_user_memory", build_curator_graph(PostgresUserMemoryStore()))
 
     builder.set_entry_point("parse_user_request")
     builder.add_conditional_edges(
