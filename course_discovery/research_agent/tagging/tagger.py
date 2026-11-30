@@ -7,7 +7,7 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, Field
 
 from course_discovery.research_agent.tagging.prompt import TAGGER_SYSTEM_PROMPT
-from course_discovery.research_agent.tagging.vocabulary import TOPIC_VOCABULARY
+from course_discovery.domain.topics import TOPIC_VOCABULARY
 
 _ALLOWED = frozenset(TOPIC_VOCABULARY)
 MAX_TAGS_PER_MODULE = 3

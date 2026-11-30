@@ -10,7 +10,7 @@ from unittest.mock import patch
 import psycopg
 from langchain_core.runnables import RunnableConfig
 
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.domain.models import (
     CourseCandidate,
     EvidenceItem,
@@ -161,7 +161,7 @@ async def _segment(graph, config: RunnableConfig, inputs: Any, published: list[d
 
 
 def _first_inputs(case: Case) -> dict:
-    return {**_initial_state(case.input["query"]), "user_id": case.input.get("user_id", "eval-user")}
+    return initial_state(case.input["query"], case.input.get("user_id", "eval-user"))
 
 
 async def _drive(case: Case) -> Trace:

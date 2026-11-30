@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import psycopg
 
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.effects.factory import set_gateway
 from course_discovery.effects.gateway import InlineGateway
 from course_discovery.effects.handlers import PUBLISH_DIGEST, SEND_DIGEST_MESSAGE, SEND_FEEDBACK_PROMPT
@@ -72,7 +72,7 @@ class ChatReviewModeTests(unittest.IsolatedAsyncioTestCase):
             config = self._config()
             if first:
                 register_thread(self.user, self.thread_id)
-                inputs = {**_initial_state(QUERY), "user_id": self.user}
+                inputs = {**initial_state(QUERY, "cli-user"), "user_id": self.user}
             else:
                 await graph.aupdate_state(config, {"manager_feedback": feedback})
                 inputs = None
@@ -190,7 +190,7 @@ class ChatReviewModeTests(unittest.IsolatedAsyncioTestCase):
             graph = build_graph(checkpointer=saver)
             config = {"configurable": {"thread_id": self.thread_id}, "recursion_limit": 60}
             register_thread(self.user, self.thread_id)
-            state = {**_initial_state(QUERY), "user_id": self.user}
+            state = {**initial_state(QUERY, "cli-user"), "user_id": self.user}
             async for _ in graph.astream(state, config, stream_mode="updates", durability="sync"):
                 pass
         self.assertEqual(self.sent, [])

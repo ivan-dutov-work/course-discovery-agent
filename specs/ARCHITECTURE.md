@@ -318,7 +318,7 @@ Dependencies point down this list; nothing imports upward. Siblings joined by `|
 7. `resilience`
 8. `guardrails`
 9. `observability`
-10. `domain` (state and models; imports nothing from the project)
+10. `domain` (state, models and constants that are a persisted or cross-feature contract, such as the topic vocabulary and approval phrases; imports nothing from the project)
 
 `pii_redaction` is a standalone package. SQL drivers are imported only at the persistence edge,
 and only repositories open connections. The contracts and the ignore list of known violations are

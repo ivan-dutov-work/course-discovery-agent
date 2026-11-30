@@ -112,7 +112,8 @@ Integration tests need `docker compose up -d` and
 
 ## Architecture and CI
 
-- Layer rules enforced in CI: seven import-linter contracts with a frozen ignore list (25 ignores, 11 of them layer violations), 27 tests that break each rule on purpose, and source checks for string imports, chat-model construction, the Postgres saver and third-party imports: `.importlinter`, `tests/test_architecture.py`, `tests/test_architecture_static.py`.
+- Shared leaks closed: the topic vocabulary (`domain/topics.py`) and approval phrases (`domain/feedback.py`) moved to `domain`, the initial run state to `workflows/initial_state.py`, and the outbox gauges are typed by a Protocol in `observability/metrics.py`; five layer ignores removed.
+- Layer rules enforced in CI: seven import-linter contracts with a frozen ignore list (20 ignores, 6 of them layer violations), 27 tests that break each rule on purpose, and source checks for string imports, chat-model construction, the Postgres saver and third-party imports: `.importlinter`, `tests/test_architecture.py`, `tests/test_architecture_static.py`.
 - CI workflow hardened: actions pinned by commit SHA, uv pinned with required checksums, service image pinned by digest, no default token permissions, workflow lint (`zizmor`, hash-locked in the `lint` group), Dependabot for actions and Python: `.github/workflows/ci.yml`, `.github/dependabot.yml`. All three jobs pass under `act` from a clean copy of the tree: `scripts/act_ci.sh`, `.actrc`.
 
 ## Article

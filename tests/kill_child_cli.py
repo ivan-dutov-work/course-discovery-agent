@@ -7,7 +7,8 @@ import sys
 
 from langchain_core.runnables import RunnableConfig
 
-from course_discovery.app.cli import _initial_state, _stream_until_pause
+from course_discovery.workflows.initial_state import initial_state
+from course_discovery.app.cli import _stream_until_pause
 from course_discovery.persistence.checkpointer import open_checkpointer
 from course_discovery.research_agent.cache import nodes as cache_nodes
 from course_discovery.workflows.outer_graph import build_graph
@@ -37,7 +38,7 @@ async def main(variant: str, thread_id: str) -> None:
         graph = build_graph(checkpointer=saver)
         if variant == "library_default":
             graph = _LibraryDefault(graph)
-        await _stream_until_pause(graph, _initial_state(QUERY), config, resume=False)
+        await _stream_until_pause(graph, initial_state(QUERY, "cli-user"), config, resume=False)
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ from course_discovery.research_agent.tagging.tagger import (
     build_tag_messages,
     clean_tagging,
 )
-from course_discovery.research_agent.tagging.vocabulary import TOPIC_VOCABULARY
+from course_discovery.domain.topics import TOPIC_VOCABULARY
 
 
 def _course(listing) -> CourseForTagging:

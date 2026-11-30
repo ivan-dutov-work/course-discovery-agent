@@ -1,4 +1,4 @@
-from course_discovery.research_agent.tagging.vocabulary import TOPIC_DEFINITIONS, TOPIC_VOCABULARY
+from course_discovery.domain.topics import TOPIC_DEFINITIONS, TOPIC_VOCABULARY
 
 TAGGER_SYSTEM_PROMPT = f"""
 You tag the modules of an online course with topics from a fixed vocabulary.

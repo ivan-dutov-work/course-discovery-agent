@@ -22,6 +22,7 @@ from course_discovery.memory_curator.tools import (
     run_events_json,
     tool_specs,
 )
+from course_discovery.domain.feedback import APPROVAL_PHRASES
 from course_discovery.observability.logging import get_logger, sanitize_error
 from course_discovery.observability.metrics import record_degradation
 from course_discovery.research_agent.memory.repository import (
@@ -30,7 +31,6 @@ from course_discovery.research_agent.memory.repository import (
     save_user_memory,
 )
 from course_discovery.resilience import transient_retry
-from course_discovery.review.router import APPROVAL_PHRASES
 
 logger = get_logger(__name__)
 

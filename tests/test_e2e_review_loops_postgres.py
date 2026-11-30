@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import psycopg
 
-from course_discovery.app.cli import _initial_state
+from course_discovery.workflows.initial_state import initial_state
 from course_discovery.domain.models import RoutingAction
 from course_discovery.effects.factory import set_gateway
 from course_discovery.effects.gateway import InlineGateway
@@ -75,7 +75,7 @@ class ReviewLoopTests(unittest.IsolatedAsyncioTestCase):
             visited: list[str] = []
             if first:
                 register_thread(USER, self.thread_id)
-                inputs = _initial_state(QUERY)
+                inputs = initial_state(QUERY, "cli-user")
             else:
                 authorize_thread(USER, self.thread_id)
                 await graph.aupdate_state(self.config, {"manager_feedback": feedback})
