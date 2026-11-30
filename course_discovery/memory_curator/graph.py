@@ -9,8 +9,8 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, StateGraph
 from langgraph.graph.message import add_messages
 
-from course_discovery.app.llm import build_llm, llm_enabled
-from course_discovery.app.prompts import CURATOR_SYSTEM_PROMPT
+from course_discovery.llm import build_llm, llm_enabled
+from course_discovery.memory_curator.prompt import CURATOR_SYSTEM_PROMPT
 from course_discovery.domain.models import CourseCandidate, DeliveryStatus, RoutingAction
 from course_discovery.domain.run_config import run_id_of
 from course_discovery.guardrails import redact_pii

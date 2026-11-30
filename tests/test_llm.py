@@ -8,7 +8,7 @@ from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, LLMResult
 from langchain_core.rate_limiters import InMemoryRateLimiter
 
-from course_discovery.app.llm import (
+from course_discovery.llm import (
     FALLBACK_MODELS,
     PRIMARY_MODEL,
     ServedModelLogger,
@@ -47,7 +47,7 @@ class BuildLlmTests(unittest.TestCase):
             ]
         )
 
-        with self.assertLogs("course_discovery.app.llm", level="INFO") as logs:
+        with self.assertLogs("course_discovery.llm", level="INFO") as logs:
             handler.on_llm_end(result)
 
         record = logs.records[0]

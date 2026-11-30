@@ -21,6 +21,7 @@ STANDALONE = "pii_redaction stays standalone"
 DRIVER = "SQL drivers stay at the edge"
 CONNECTIONS = "Only repositories and edges open connections"
 LLM = "One LLM factory"
+CALLERS = "Only reasoning code calls a model"
 NETWORK = "Network clients stay behind ports"
 
 
@@ -85,9 +86,9 @@ class ArchitectureRules(unittest.TestCase):
     def test_new_import_of_app_from_a_feature_is_rejected(self) -> None:
         self._append(
             "course_discovery/research_agent/validation/nodes.py",
-            "import course_discovery.app.llm",
+            "import course_discovery.app.cli",
         )
-        self._expect_broken(LAYERS, "course_discovery.research_agent.validation.nodes -> course_discovery.app.llm")
+        self._expect_broken(LAYERS, "course_discovery.research_agent.validation.nodes -> course_discovery.app.cli")
 
     def test_lazy_import_inside_a_function_is_seen(self) -> None:
         self._append(
@@ -142,8 +143,8 @@ class ArchitectureRules(unittest.TestCase):
             "type = forbidden\nsource_modules = pii_redaction\nforbidden_modules = nothing_at_all\n",
             encoding="utf-8",
         )
-        self._append("course_discovery/domain/models.py", "import course_discovery.app.llm")
-        self._expect_broken(LAYERS, "course_discovery.domain.models -> course_discovery.app.llm")
+        self._append("course_discovery/domain/models.py", "import course_discovery.app.cli")
+        self._expect_broken(LAYERS, "course_discovery.domain.models -> course_discovery.app.cli")
 
     def test_observability_cannot_import_the_sql_driver(self) -> None:
         self._append("course_discovery/observability/logging.py", "import psycopg")
@@ -159,6 +160,26 @@ class ArchitectureRules(unittest.TestCase):
         )
         self._append("course_discovery/domain/state.py", "import course_discovery.domain.dbutil")
         self._expect_broken(DRIVER, "course_discovery.domain.dbutil -> psycopg")
+
+    def test_llm_factory_cannot_import_upward(self) -> None:
+        self._append("course_discovery/llm.py", "import course_discovery.review.router")
+        self._expect_broken(LAYERS, "course_discovery.llm -> course_discovery.review.router")
+
+    def test_domain_cannot_import_the_llm_factory(self) -> None:
+        self._append("course_discovery/domain/models.py", "import course_discovery.llm")
+        self._expect_broken(LAYERS, "course_discovery.domain.models -> course_discovery.llm")
+
+    def test_persistence_cannot_call_a_model(self) -> None:
+        self._append("course_discovery/persistence/postgres.py", "import course_discovery.llm")
+        self._expect_broken(CALLERS, "course_discovery.persistence.postgres -> course_discovery.llm")
+
+    def test_effects_cannot_call_a_model(self) -> None:
+        self._append("course_discovery/effects/worker.py", "from course_discovery.llm import build_llm")
+        self._expect_broken(CALLERS, "course_discovery.effects.worker -> course_discovery.llm")
+
+    def test_privacy_cannot_call_a_model(self) -> None:
+        self._append("course_discovery/privacy/registry.py", "import course_discovery.llm")
+        self._expect_broken(CALLERS, "course_discovery.privacy.registry -> course_discovery.llm")
 
     def test_feature_cannot_open_a_connection(self) -> None:
         self._append(

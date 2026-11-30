@@ -8,7 +8,7 @@ from typing import Literal
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel
 
-from course_discovery.app.llm import JUDGE_MODEL, build_llm
+from course_discovery.llm import JUDGE_MODEL, build_llm
 
 CRITERIA = ("captured", "polarity", "scope", "no_invention", "no_loss")
 CALLS = 3

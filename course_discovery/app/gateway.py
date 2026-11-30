@@ -4,8 +4,7 @@ import time
 from typing import cast
 
 from langchain_core.messages import HumanMessage, SystemMessage
-from course_discovery.app.llm import build_llm, llm_enabled
-from course_discovery.app.prompts import GATEWAY_SYSTEM_PROMPT
+from course_discovery.llm import build_llm, llm_enabled
 from course_discovery.domain.models import RoutingAction, SearchFilters
 from course_discovery.domain.run_config import current_run_id
 from course_discovery.domain.state import AgentState
@@ -22,6 +21,16 @@ from course_discovery.resilience import is_transient
 
 
 logger = get_logger(__name__)
+
+GATEWAY_SYSTEM_PROMPT = """
+You are a search filter parser for a course discovery system.
+Return strict fields matching the SearchFilters schema.
+Rules:
+- max_price must be 0 for free-only requests unless user explicitly allows paid.
+- include_certificate should be true when the user asks for certificates.
+- Keep domain_blacklist conservative and only include explicit user dislikes.
+- content_languages should include the user's language when clear.
+""".strip()
 
 
 def _fallback_parse_filters(query: str) -> SearchFilters:

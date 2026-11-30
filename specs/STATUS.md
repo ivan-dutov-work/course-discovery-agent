@@ -9,7 +9,7 @@ Integration tests need `docker compose up -d` and
 
 ## Graph and state
 
-- Bounded workflow with four LLM nodes through `build_llm()`: `app/llm.py` (§1, §8.2).
+- Bounded workflow with four LLM nodes through `build_llm()`: `llm.py` (§1, §8.2).
 - Reducers on parallel-written channels (`tavily_results`, `completed_queries`,
   `research_notes`); `extracted_candidates` is a plain list (§2.2; open question in BACKLOG).
 - Top-level state slimmed from 34 to 15 channels (counted 2026-10-06 from `AgentState`; `ResearchState` has 23, nine shared with the outer state and fourteen private): run id is the `thread_id`, review and research
@@ -61,7 +61,7 @@ Integration tests need `docker compose up -d` and
 - `RetryPolicy` on read-only and idempotent nodes, retrying transient errors only:
   `resilience.py`, `tests/test_retries.py` (§7.1).
 - Client-level timeouts: LLM request, search `wait_for`, Postgres connect and statement (§7.2).
-- OpenRouter as the single LLM gateway with a server-side fallback list: `app/llm.py`,
+- OpenRouter as the single LLM gateway with a server-side fallback list: `llm.py`,
   `tests/test_llm.py` (§8.2).
 - In-process rate limiter on the router LLM (§8.3).
 - Graceful degradation paths: no key means deterministic parse and summary; no database
@@ -79,7 +79,7 @@ Integration tests need `docker compose up -d` and
 - Memory curator subgraph `curate_user_memory` after `record_review_outcome`: bounded tool loop (`read_profile`, `read_run_events`, `propose_patch`, `finish`), 4-step cap, fail-closed commit, idempotent per `run_id` through `memory_updates` (migration 008, erasable); uses `input_schema`/`output_schema`: `memory_curator/`, `tests/test_memory_curator.py` (cases 1, 2, 3, 7, 10 to 18 with a scripted model, plus Postgres), `tests/test_curator_checkpoint.py` (private channels through the encrypted Postgres checkpointer). `tests/test_memory_e2e.py` now runs the real curator between run one and run two.
 - End-to-end feedback tests (P6): eleven cases of `FEEDBACK.md` (1, 2, 3, 7, 8, 9, 10, 11, 12, 13, 14) as a table through the whole outer graph with a scripted curator and a stubbed router, on the fake store and Postgres, asserting the profile, the tool trace, the route and run two; case 4 and the live layer (real models, repeated trials, judge for free text) are written and skip without `OPENROUTER_API_KEY` and `LIVE_LLM_TESTS=1`, never run live: `tests/memory_cases.py`, `tests/test_memory_e2e.py`, `tests/test_memory_e2e_live.py`. Judge (`google/gemini-3.1-flash-lite`, five criteria, three calls, majority) with stubbed tests and a labelled live check: `tests/judge.py`, `tests/test_judge.py`, `tests/test_judge_live.py`.
 - Not built yet: case 6 of `FEEDBACK.md` (no consumer for career goals).
-- Note hardening: `propose` refuses notes over 120 characters, with control characters, or with a `topic:` scope outside a short slug; `apply_patch` keeps the newest 30 notes; the curator prompt stores only course-learning preferences; live case 19 (off-topic fact plus an instruction) wrote nothing in 3 of 3 trials: `memory_curator/tools.py`, `research_agent/memory/repository.py`, `app/prompts.py`, `tests/test_memory_curator.py`, `tests/test_user_profile.py`, `tests/memory_cases.py`.
+- Note hardening: `propose` refuses notes over 120 characters, with control characters, or with a `topic:` scope outside a short slug; `apply_patch` keeps the newest 30 notes; the curator prompt stores only course-learning preferences; live case 19 (off-topic fact plus an instruction) wrote nothing in 3 of 3 trials: `memory_curator/tools.py`, `research_agent/memory/repository.py`, `memory_curator/prompt.py`, `tests/test_memory_curator.py`, `tests/test_user_profile.py`, `tests/memory_cases.py`.
 
 ## Observability
 
@@ -112,7 +112,7 @@ Integration tests need `docker compose up -d` and
 
 ## Architecture and CI
 
-- Layer rules enforced in CI: six import-linter contracts with a frozen ignore list (35 frozen ignores, 18 of them layer violations), 34 tests that break each rule on purpose, and source checks for string imports, chat-model construction, the Postgres saver and third-party imports: `.importlinter`, `tests/test_architecture.py`, `tests/test_architecture_static.py`.
+- Layer rules enforced in CI: seven import-linter contracts with a frozen ignore list (25 ignores, 11 of them layer violations), 27 tests that break each rule on purpose, and source checks for string imports, chat-model construction, the Postgres saver and third-party imports: `.importlinter`, `tests/test_architecture.py`, `tests/test_architecture_static.py`.
 - CI workflow hardened: actions pinned by commit SHA, uv pinned with required checksums, service image pinned by digest, no default token permissions, workflow lint (`zizmor`, hash-locked in the `lint` group), Dependabot for actions and Python: `.github/workflows/ci.yml`, `.github/dependabot.yml`. All three jobs pass under `act` from a clean copy of the tree: `scripts/act_ci.sh`, `.actrc`.
 
 ## Article

@@ -5,7 +5,7 @@ import os
 import unittest
 from unittest import mock
 
-from course_discovery.app.llm import JUDGE_MODEL
+from course_discovery.llm import JUDGE_MODEL
 from tests.judge import (
     CRITERIA,
     JUDGE_SYSTEM_PROMPT,

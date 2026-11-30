@@ -17,7 +17,7 @@ from opentelemetry.sdk.metrics.export import InMemoryMetricReader
 from opentelemetry.sdk.trace.export import SpanExportResult
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-from course_discovery.app.llm import FALLBACK_MODELS, PRIMARY_MODEL, ServedModelLogger
+from course_discovery.llm import FALLBACK_MODELS, PRIMARY_MODEL, ServedModelLogger
 from course_discovery.app.cli import _initial_state, _stream_until_pause
 from course_discovery.domain.models import DeliveryStatus
 from course_discovery.effects.factory import set_gateway

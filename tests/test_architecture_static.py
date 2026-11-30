@@ -19,6 +19,7 @@ EXPECTED_CONTRACTS = {
     "SQL drivers stay at the edge",
     "Only repositories and edges open connections",
     "One LLM factory",
+    "Only reasoning code calls a model",
     "Network clients stay behind ports",
 }
 
@@ -28,6 +29,7 @@ EXPECTED_LAYERS = (
     "research_agent | review | memory_curator | conversation | jobs",
     "effects | privacy",
     "persistence",
+    "llm",
     "resilience",
     "guardrails",
     "observability",
@@ -36,13 +38,6 @@ EXPECTED_LAYERS = (
 
 EXPECTED_IGNORES = {
     "Layers point one way": {
-        "course_discovery.review.router -> course_discovery.app.llm",
-        "course_discovery.review.router -> course_discovery.app.prompts",
-        "course_discovery.research_agent.synthesis.nodes -> course_discovery.app.llm",
-        "course_discovery.research_agent.synthesis.nodes -> course_discovery.app.prompts",
-        "course_discovery.research_agent.tagging.tagger -> course_discovery.app.prompts",
-        "course_discovery.memory_curator.graph -> course_discovery.app.llm",
-        "course_discovery.memory_curator.graph -> course_discovery.app.prompts",
         "course_discovery.workflows.outer_graph -> course_discovery.app.gateway",
         "course_discovery.memory_curator.graph -> course_discovery.review.router",
         "course_discovery.memory_curator.graph -> course_discovery.research_agent.memory.repository",
@@ -71,8 +66,7 @@ EXPECTED_IGNORES = {
         "course_discovery.jobs.__main__ -> course_discovery.effects.postgres_store",
     },
     "One LLM factory": {
-        "course_discovery.app.llm -> langchain_openrouter",
-        "course_discovery.research_agent.synthesis.nodes -> langchain_openrouter",
+        "course_discovery.llm -> langchain_openrouter",
     },
     "Network clients stay behind ports": {
         "course_discovery.research_agent.embeddings.openrouter -> httpx",
@@ -84,7 +78,7 @@ CHAT_MODEL_CLASS = re.compile(
     r"Chat(OpenRouter|OpenAI|Anthropic|Google|Mistral|Ollama|Bedrock|Groq|Cohere|Fireworks|Together|DeepSeek|Vertex|Azure)"
 )
 DYNAMIC_IMPORT_ALLOWED = {"course_discovery/app/cli.py"}
-LLM_CONSTRUCTION_ALLOWED = {"course_discovery/app/llm.py"}
+LLM_CONSTRUCTION_ALLOWED = {"course_discovery/llm.py"}
 THIRD_PARTY_ALLOWED = {
     "cryptography",
     "dotenv",
@@ -184,18 +178,22 @@ class SourceRulesThatImportsCannotSee(unittest.TestCase):
                     offenders.append(f"{_relative(path)}:{node.lineno}")
         self.assertEqual(offenders, [])
 
-    def test_chat_models_are_built_only_by_the_factory(self) -> None:
+    def test_chat_model_classes_are_named_only_by_the_factory(self) -> None:
         offenders = []
         for path in _python_files():
             if _relative(path) in LLM_CONSTRUCTION_ALLOWED:
                 continue
             for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-                if not isinstance(node, ast.Call):
+                if isinstance(node, ast.Name):
+                    name = node.id
+                elif isinstance(node, ast.Attribute):
+                    name = node.attr
+                elif isinstance(node, ast.alias):
+                    name = node.name.split(".")[-1]
+                else:
                     continue
-                func = node.func
-                name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
                 if name == "init_chat_model" or CHAT_MODEL_CLASS.match(name):
-                    offenders.append(f"{_relative(path)}:{node.lineno} {name}")
+                    offenders.append(f"{_relative(path)}:{getattr(node, 'lineno', 0)} {name}")
         self.assertEqual(offenders, [])
 
     def test_postgres_saver_stays_in_persistence(self) -> None:
